@@ -8,4 +8,8 @@ builder.AddDotnetProject("engineering", "../Engineering/Engineering.csproj")
        .WithHttpEndpoint(port: 5301, name: "api")
        .WithDiagridApp(diagrid);
 
+builder.AddDotnetProject("navigation", "../Navigation/Navigation.csproj")
+       .WithHttpEndpoint(port: 5302, name: "api")
+       .WithDiagridApp(diagrid);
+
 builder.Build().Run();

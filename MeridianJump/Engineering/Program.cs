@@ -21,6 +21,7 @@ builder.Services.AddDaprWorkflow(options =>
     options.RegisterWorkflow<PreJumpChecksWorkflow>();
     options.RegisterActivity<CheckSubsystemActivity>();
     options.RegisterActivity<SummarizeChecksActivity>();
+    options.RegisterWorkflow<MultiAppJumpWorkflow>();
 });
 
 var app = builder.Build();
@@ -76,6 +77,17 @@ app.MapPost("/jumps/{id}/authorize", async (string id, bool? approved, DaprWorkf
     }
 
     return Results.Accepted($"/jumps/{id}", new { instanceId = id, authorized = approved ?? true });
+});
+
+app.MapPost("/jumps/multi-app", async (JumpOrder? order, DaprWorkflowClient client) =>
+{
+    if (order is null || string.IsNullOrWhiteSpace(order.Destination))
+    {
+        return Results.BadRequest(new { error = "Destination is required." });
+    }
+
+    var instanceId = await client.ScheduleNewWorkflowAsync(nameof(MultiAppJumpWorkflow), null, order);
+    return Results.Accepted($"/jumps/{instanceId}", new { instanceId });
 });
 
 app.MapPost("/jumps", async (JumpOrder? order, DaprWorkflowClient client) =>
