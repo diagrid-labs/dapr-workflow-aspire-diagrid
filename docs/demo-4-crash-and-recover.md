@@ -2,24 +2,25 @@
 
 You start a jump, stop the app while the warp core is charging, start it again, and the jump finishes. The workflow state lives in Diagrid, not in the app, so a dead app does not lose the run.
 
-This was run by hand on Windows with Aspire 17 and the `meridian-jump` Diagrid project. Five interrupted runs were made. Which control stopped the app in each:
+The core of this was run by hand on Windows with Aspire 17 and the `meridian-jump` Diagrid project: stop the app mid-run from the dashboard, start it again, and watch the console logs across the restart. The pre-start checklist, the console-page stop button and the "If the run does not complete" steps were not rehearsed as written. They are marked below where they apply.
+
+Three interrupted runs have log evidence in this document. Which control stopped and started the app in each:
 
 | Instance | Stop | Control |
 |---|---|---|
-| `c8da9354-d3d1-4648-b847-376dfcf0158f` | late, during warp core | `aspire resource engineering stop` |
-| `4069a39d-9821-4c4d-b21f-8ca8a1ebe1a6` | late, during warp core | dashboard stop button, start from the dashboard console page |
-| `8d422c67-2bdb-4ac5-ab40-5670b004b48e` | early, about 1s after the POST | dashboard stop button |
-| `e3d56673-29fe-4f6d-b8fe-dd483e7bb569`, `5f835bfd-b504-4b83-b038-be05f3126e3b` | late | `aspire resource engineering stop` |
+| `c8da9354-d3d1-4648-b847-376dfcf0158f` | late, during warp core | stop and start with `aspire resource engineering stop` and `start` |
+| `4069a39d-9821-4c4d-b21f-8ca8a1ebe1a6` | late, during warp core | stop: button on the `engineering` row of the Resources page. Start: play button on the Console logs page |
+| `8d422c67-2bdb-4ac5-ab40-5670b004b48e` | early, about 1s after the POST | stop and start: buttons on the `engineering` row of the Resources page |
 
-All five completed. Times in this document are UTC, as the logs print them. Local time on the test machine was one hour ahead.
+All three completed. Times in this document are UTC, as the logs print them. Local time on the test machine was one hour ahead.
 
 ## Before you go on stage
 
 1. `cd MeridianJump/AppHost` and run `aspire run`.
 2. Open the dashboard URL it prints. Find the `engineering` row on the Resources page. Leave `engineering-diagrid-proxy` alone.
 3. Check the `engineering` row shows `Running` and has the `http://localhost:5301` link.
-4. Open the **Console logs** page for `engineering` in the dashboard (`/consolelogs/resource/engineering`). Keep it open the whole time. It has its own stop/start button next to "Resource actions", so you can stop and start from this page and the logs stay on screen. Do not click the trash icon, which clears the view.
-5. In a second terminal, have the jump command ready (step 1). Optionally also run `aspire logs engineering -t -f -n 1` there as a backup record.
+4. Open the **Console logs** page for `engineering` in the dashboard (`/consolelogs/resource/engineering`). Keep it open in its own browser tab, so you can watch the logs and click stop on the Resources page tab. In the verified run the console page was opened after the stop and showed the earlier lines; watching it in a second tab while stopping from the first was not tried. Starting `engineering` from the play button next to "Resource actions" on this page was done and worked (run `4069a39d`). That button showed a stop square while the app was running, but stopping from this page was not tried, so stop from the Resources page row, as in the verified run. The trash icon on this page appears to clear the view. Do not click it; that was not tested.
+5. In a second terminal, have the jump command ready (step 1). If you want a backup record, start `aspire logs engineering -t -f -n 1` there before step 1, or the lines from before the jump are lost.
 
 ## The procedure
 
@@ -32,7 +33,7 @@ All five completed. Times in this document are UTC, as the logs print them. Loca
    Copy the `instanceId` from the response.
 
 2. Watch the console logs. **Do not click stop until you see the line starting `Commander Lindqvist brings the warp core up`.** If you stop before it appears, PlotCourse runs a second time and the proof is gone (see "Do not stop too early" below). That line appears about 2 seconds after the POST, and the warp core step then runs for 6 seconds, so you have a few seconds to act.
-3. Click the stop button (the filled square) next to "Resource actions", or on the `engineering` row on the Resources page. The state changes to `Finished`, and the console shows `Executing command 'stop'.` and `Application is shutting down...`.
+3. Click the stop button (the filled square) on the `engineering` row of the Resources page. The state changes to `Finished`, and the console shows `Executing command 'stop'.` and `Application is shutting down...`.
    - If the button misbehaves, run `aspire resource engineering stop` in the second terminal. It does the same thing.
 4. Say what the audience is looking at: the app is gone, the workflow is not. Wait about 5 seconds.
 5. Click the same button again (it is now a play button), or run `aspire resource engineering start`. The state goes back to `Running`.
@@ -48,9 +49,11 @@ While the app is stopped, `curl` to port 5301 fails with a refused connection, b
 
 ### If the run does not complete
 
+These steps are the expected recovery. They were not rehearsed, apart from the last one (a fresh jump after a restart completed once, see "Restart with nothing running").
+
 - Look at the `engineering` state. If it is not `Running`, click start again. If it does not come back, read the last lines of the console for the error.
 - If the state is `Running` but the status is still `RUNNING` after about 20 seconds, stop and start `engineering` once more, and keep polling.
-- If it still does not move, start a fresh jump (step 1). A restart with nothing in flight leaves the app able to schedule, so a new jump will run to completion. You lose the "same run survived" moment but still show the app coming back.
+- If it still does not move, start a fresh jump (step 1). A fresh jump after a restart completed in the one run that tried it. You lose the "same run survived" moment but still show the app coming back.
 
 ## What the audience should watch
 
@@ -127,7 +130,7 @@ The workflow still completed. But PlotCourse had started and the app died before
 
 ## Restart with nothing running
 
-Stopping and starting `engineering` with no workflow in flight leaves the app able to schedule. After a dashboard stop and start (app back at 15:37:00), a new jump (`378b8255-1402-4449-89f4-f3326d189ded`) was accepted with `202` and reached `COMPLETED` in about 15 seconds. If your timing slips and you restart with nothing running, the demo still works.
+Stopping and starting `engineering` with no workflow in flight leaves the app able to schedule. After a dashboard stop and start (app back at 15:37:00), a new jump (`378b8255-1402-4449-89f4-f3326d189ded`) was accepted with `202` and reached `COMPLETED` in about 15 seconds. That was one run, so treat it as a good sign and not a guarantee.
 
 ## Known noise
 
