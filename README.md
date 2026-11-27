@@ -34,7 +34,7 @@ flowchart LR
 - A Diagrid account, and an organization you can create projects in.
 - [.NET SDK 10](https://dotnet.microsoft.com/download). Built with `10.0.402`.
 - The [Aspire CLI](https://aspire.dev). The `Aspire.Hosting.*` packages in this repo are 17.0.0. The Aspire CLI I used was 13.6.0, and it ran them fine. I did not try other CLI versions.
-- The [Diagrid CLI](https://docs.diagrid.io). The integration needs 1.85.0 or newer. I used 1.141.0.
+- The [Diagrid CLI](https://docs.diagrid.io). The integration documents 1.85.0 or newer as its floor. I used 1.141.0.
 - A local clone of [`diagridio/diagrid-aspire`](https://github.com/diagridio/diagrid-aspire), explained in the next section.
 
 Log in once:
@@ -65,6 +65,8 @@ Every pack gets a new timestamp in its version, so yours will not match the vers
 dotnet add MeridianJump/AppHost/AppHost.csproj package Diagrid.Aspire.Hosting --version <the Version line>
 ```
 
+If you skip that step, the result depends on the pack. After a successful pack the build still works: NuGet resolves your newer build and prints warning `NU1603` (pinned version not found, a newer one resolved). If you never packed, restore fails with `error NU1101: Unable to find package Diagrid.Aspire.Hosting`.
+
 ### 2. Build
 
 ```bash
@@ -88,11 +90,11 @@ I verified the demos on the organization `Marc-prod`.
 
 - Do not run `aspire describe` on screen. It prints `DAPR_API_TOKEN` and an OTLP key in plain text. To look at a resource, use the Resources page in the dashboard, or `aspire resource <name> <command>`.
 - Both apps print `warn: Dapr.Workflow.Worker.WorkflowsFactory ... '<name>' is already registered` at startup, for every workflow and activity. This was already there before demo 5 was added. I did not find the cause and changed nothing. Do not scroll the startup logs on screen.
-- The Diagrid console does not show the proof for demo 5. Activity inputs and outputs are withheld at the organization's data-sharing level, so the officer's name is not visible there. See [`docs/demo-5-multi-app.md`](docs/demo-5-multi-app.md).
+- The Diagrid console may not show the proof for demo 5. As far as I could check through the Diagrid tools, activity inputs and outputs are withheld at the organization's data-sharing level, so the officer's name is not visible. I did not look at the web console by eye. See [`docs/demo-5-multi-app.md`](docs/demo-5-multi-app.md).
 
 ## The demos
 
-Every request is in [`demos.http`](demos.http), in stage order. It works with the VS Code REST Client extension. The sections below show the `curl` equivalent.
+Every request is in [`demos.http`](demos.http), in stage order. It works with the VS Code REST Client extension. The sections below show the `curl` equivalent. They are written for bash. On Windows PowerShell, use `curl.exe` instead of `curl`.
 
 All demos take the same body:
 
@@ -100,7 +102,7 @@ All demos take the same body:
 { "destination": "Vesper Reach", "stardate": "4821.3" }
 ```
 
-Every start call returns `202` with an `instanceId`. Poll the run with `GET /jumps/{instanceId}`, which returns a `status` (`RUNNING`, `COMPLETED` or `FAILED`) and, once completed, an `output`.
+Every start call returns `202` with an `instanceId`. Poll the run with `GET /jumps/{instanceId}`, which returns a `status` (`RUNNING` or `COMPLETED`, or `FAILED` on an error) and, once completed, an `output`.
 
 ### Demo 1: chaining
 
@@ -132,7 +134,7 @@ curl localhost:5301/jumps/<instanceId>
 curl -X POST localhost:5301/jumps/<instanceId>/authorize
 ```
 
-The workflow plots a course, then parks until the captain authorises. Polling shows `RUNNING`. After the authorize call it completes with the outcome `Approved`. Add `?approved=false` to the authorize call to see a refusal. If nobody authorises within 2 minutes, the workflow times out and aborts the jump.
+The workflow plots a course, then parks until the captain authorizes. Polling shows `RUNNING`. After the authorize call it completes with the outcome `Approved`. Add `?approved=false` to the authorize call to see a refusal. The workflow is set to time out after 2 minutes without an authorization and abort the jump. I did not wait out the timeout.
 
 A workflow can wait for an outside event, with a durable timer guarding the wait.
 
@@ -153,21 +155,21 @@ curl localhost:5301/jumps/<instanceId>
 
 The workflow runs in `engineering`, but its first activity runs in `navigation`. The proof is the officer's name. The `navigation` console prints `Navigation: Ensign Mira Varga plots a course`, the `course` field in the output starts with `Ensign Varga's course`, and the `engineering` console has no Lieutenant Commander Okafor line.
 
-If `navigation` is not running, nothing fails. The run stays `RUNNING` and no error appears anywhere. If a demo 5 run looks hung, check the `navigation` row on the Resources page first. Starting `navigation` lets the same run finish. The evidence is in [`docs/demo-5-multi-app.md`](docs/demo-5-multi-app.md).
+If `navigation` is not running, nothing fails. The run stays `RUNNING` and no error appeared in the `engineering` console, the poll output or the Diagrid run view. If a demo 5 run looks hung, check the `navigation` row on the Resources page first. Starting `navigation` lets the same run finish. The evidence is in [`docs/demo-5-multi-app.md`](docs/demo-5-multi-app.md).
 
 ## Run of show
 
-This section is for the presenter. The order is chaining, crash and recover, human in the loop, fan-out, multi-app, which is demos 1, 4, 3, 2, 5. Start `aspire run` before the stream. Keep one browser tab on the dashboard Resources page, one on the `engineering` Console logs page, and a terminal for `curl` or `demos.http`. Check that `navigation` shows `Running`, because a stopped `navigation` makes demo 5 look broken.
+This section is for the presenter. The order is chaining, crash and recover, human in the loop, fan-out, multi-app, which is demos 1, 4, 3, 2, 5. Start `aspire run` before the stream. Keep one browser tab on the dashboard Resources page, one on the `engineering` Console logs page, and a terminal for `curl` or `demos.http`. Watching the console in a second tab while stopping from the first was not tried, see [`docs/demo-4-crash-and-recover.md`](docs/demo-4-crash-and-recover.md). On Windows PowerShell, use `curl.exe` instead of `curl`, or send the requests from `demos.http`. In PowerShell 5.1 `curl` is an alias that does not take these arguments. Check that `navigation` shows `Running`, because a stopped `navigation` makes demo 5 look broken.
 
 | Demo | Do | Say | Point at |
 |---|---|---|---|
 | 1 | `POST /jumps`, then poll | "A jump is four steps in a row. Each step is an activity, and the workflow is the code that calls them." | The four officer lines in the `engineering` console |
-| 4 | `POST /jumps`. Wait for the warp core line, stop `engineering`, wait about 5 seconds, start it, poll | "The app is gone. The workflow is not. Its state is in Diagrid." | The course plotted once, the warp core charged twice. Explain why: at least once |
-| 3 | `POST /jumps/authorized`, poll, then `POST .../authorize` | "The workflow is waiting for the captain. It is not holding a thread or a connection." | `RUNNING` while parked, `Approved` after the call |
+| 4 | `POST /jumps`. Wait for the warp core line, stop `engineering`, wait about 5 seconds, start it, poll | "The app is gone. The workflow is not. Its state is in Diagrid." | The course plotted once, the warp core charged twice. Explain why: at least once. The restart prints the "already registered" warnings (see above and the Known noise note in the demo 4 doc). Keep the console scrolled to the bottom and carry on |
+| 3 | `POST /jumps/authorized`, poll, then `POST .../authorize` | "The workflow is waiting for the captain. It is not holding a thread or a connection." | `RUNNING` while parked, `Approved` after the call. Send the authorize call within 2 minutes of the start |
 | 2 | `POST /prejump-checks`, poll | "Four checks at once. Sixteen seconds one after the other, about seven this way." | The checks starting together in the console |
 | 5 | `POST /jumps/multi-app`, poll | "The workflow lives in engineering. Its first step runs in a different app." | The officer's name in the `navigation` console and the `course` field. Not the Diagrid console |
 
-Demo 4 step by step. Do not click stop until the console shows the line starting `Commander Lindqvist brings the warp core up`. That line appears about 2 seconds after the POST, and the warp core step then runs for 6 seconds.
+Demo 4 step by step. After step 4 the restart prints the startup warnings in the console. Keep it scrolled to the bottom and carry on. Do not click stop until the console shows the line starting `Commander Lindqvist brings the warp core up`. That line appears about 2 seconds after the POST, and the warp core step then runs for 6 seconds.
 
 1. Send `POST /jumps` and copy the `instanceId`.
 2. When the warp core line appears, click stop on the `engineering` row of the Resources page. Or run `aspire resource engineering stop`.

@@ -28,7 +28,7 @@ Content-Type: application/json
 # Poll this after the restart, not while the app is stopped.
 GET {{engineering}}/jumps/{{crashJump.response.body.instanceId}}
 
-### Demo 3: human in the loop. The jump waits for the captain, up to 2 minutes.
+### Demo 3: human in the loop. The jump waits for the captain. It is set to time out after 2 minutes (not tested).
 # @name authorizedJump
 POST {{engineering}}/jumps/authorized
 Content-Type: application/json
