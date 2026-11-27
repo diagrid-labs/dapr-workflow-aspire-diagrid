@@ -15,6 +15,9 @@ builder.Services.AddDaprWorkflow(options =>
     options.RegisterActivity<ChargeWarpCoreActivity>();
     options.RegisterActivity<AlignSensorArrayActivity>();
     options.RegisterActivity<EngageJumpActivity>();
+    options.RegisterWorkflow<AuthorizedJumpWorkflow>();
+    options.RegisterActivity<RequestAuthorizationActivity>();
+    options.RegisterActivity<AbortJumpActivity>();
 });
 
 var app = builder.Build();
@@ -22,6 +25,44 @@ var app = builder.Build();
 app.MapGet("/health", () => Results.Ok("healthy"));
 
 // endpoints
+
+app.MapPost("/jumps/authorized", async (JumpOrder? order, DaprWorkflowClient client) =>
+{
+    if (order is null || string.IsNullOrWhiteSpace(order.Destination))
+    {
+        return Results.BadRequest(new { error = "Destination is required." });
+    }
+
+    var instanceId = await client.ScheduleNewWorkflowAsync(nameof(AuthorizedJumpWorkflow), null, order);
+    return Results.Accepted($"/jumps/{instanceId}", new { instanceId });
+});
+
+app.MapPost("/jumps/{id}/authorize", async (string id, bool? approved, DaprWorkflowClient client) =>
+{
+    var state = await client.GetWorkflowStateAsync(id, getInputsAndOutputs: false);
+    if (state is null || !state.Exists)
+    {
+        return Results.NotFound(new { error = $"No jump with instance id '{id}'." });
+    }
+
+    if (state.RuntimeStatus != WorkflowRuntimeStatus.Running)
+    {
+        return Results.Conflict(new { error = $"Jump '{id}' is already {state.RuntimeStatus.ToString().ToLowerInvariant()}, nothing left to authorise." });
+    }
+
+    try
+    {
+        var decision = new JumpAuthorization("Ilsa Varn", "", approved ?? true);
+        await client.RaiseEventAsync(id, AuthorizedJumpWorkflow.EventName, decision);
+    }
+    catch (Exception)
+    {
+        // Instance finished between the status check and the raise (double click).
+        return Results.Conflict(new { error = $"Jump '{id}' could not take the authorisation, it has probably just finished." });
+    }
+
+    return Results.Accepted($"/jumps/{id}", new { instanceId = id, authorized = approved ?? true });
+});
 
 app.MapPost("/jumps", async (JumpOrder? order, DaprWorkflowClient client) =>
 {
