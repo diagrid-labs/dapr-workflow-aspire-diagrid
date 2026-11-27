@@ -18,6 +18,9 @@ builder.Services.AddDaprWorkflow(options =>
     options.RegisterWorkflow<AuthorizedJumpWorkflow>();
     options.RegisterActivity<RequestAuthorizationActivity>();
     options.RegisterActivity<AbortJumpActivity>();
+    options.RegisterWorkflow<PreJumpChecksWorkflow>();
+    options.RegisterActivity<CheckSubsystemActivity>();
+    options.RegisterActivity<SummarizeChecksActivity>();
 });
 
 var app = builder.Build();
@@ -25,6 +28,17 @@ var app = builder.Build();
 app.MapGet("/health", () => Results.Ok("healthy"));
 
 // endpoints
+
+app.MapPost("/prejump-checks", async (JumpOrder? order, DaprWorkflowClient client) =>
+{
+    if (order is null || string.IsNullOrWhiteSpace(order.Destination))
+    {
+        return Results.BadRequest(new { error = "Destination is required." });
+    }
+
+    var instanceId = await client.ScheduleNewWorkflowAsync(nameof(PreJumpChecksWorkflow), null, order);
+    return Results.Accepted($"/jumps/{instanceId}", new { instanceId });
+});
 
 app.MapPost("/jumps/authorized", async (JumpOrder? order, DaprWorkflowClient client) =>
 {
