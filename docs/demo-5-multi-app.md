@@ -40,31 +40,31 @@ Run `a1cf709f-dc49-4651-a28b-98de7f942dc0` completed this way.
 
 ## In the Diagrid console
 
-Open the `meridian-jump` project and the run of `MultiAppJumpWorkflow` under the `engineering` app. Checked through the Diagrid tools that read the same run record the console shows (run `a7f3cd2d-e56d-4b66-91af-12f4b219c7cc`). The web page itself was not looked at by eye, so treat the layout as unchecked.
+Open the `meridian-jump` project and the run of `MultiAppJumpWorkflow` under the `engineering` app. Checked through the Diagrid tools, which return the run record; I assumed this matches what the console shows but did not verify that (run `a7f3cd2d-e56d-4b66-91af-12f4b219c7cc`). The web page itself was not looked at by eye, so treat the layout as unchecked.
 
 - The project lists two apps, `engineering` and `navigation`, both `ready`. These are the two identities.
 - The run belongs to `engineering` only. There is no separate run under `navigation`, and no child-workflow link, because the activity is one step of the same run.
-- The run's history and graph show one node per activity. `PlotCourseActivity` carries the metadata `app_id: navigation`, on both its scheduled and completed events. The other three activities (`ChargeWarpCoreActivity`, `AlignSensorArrayActivity`, `EngageJumpActivity`) carry no `app_id`, meaning they ran in the app that owns the run. That `app_id: navigation` entry on the first node is the one thing to point at.
-- It is a small signal. The graph is a plain straight line of four nodes with nothing drawn per app. The activity inputs and outputs showed as withheld (the organisation's data-sharing level is metadata), so the officer's name is not visible there. Use the `navigation` console for the name.
+- The run's history and graph show one node per activity. `PlotCourseActivity` carries the metadata `app_id: navigation`, on both its scheduled and completed events. The other three activities (`ChargeWarpCoreActivity`, `AlignSensorArrayActivity`, `EngageJumpActivity`) carry no `app_id`, meaning they ran in the app that owns the run. That `app_id: navigation` field was found through the Diagrid tools, not seen in the web UI, and it is a weak signal. **The proof is the officer's name**, in the `navigation` console and in the `course` field of the API output. Treat the Diagrid console as supporting colour at best.
+- The graph is a plain straight line of four nodes with nothing drawn per app. The activity inputs and outputs showed as withheld (the organisation's data-sharing level is metadata), so the officer's name is not visible there. Use the `navigation` console for the name.
 
 ## Telling a hang from a failure
 
-If the jump has not finished after about 10 seconds, check two things together:
+If the jump has not finished after a normal run's 15 seconds or so, check two things together:
 
 1. The `navigation` row on the Resources page shows anything other than `Running` (it shows `Finished` after a stop).
 2. The `engineering` console is silent right after the "Multi-app jump ... ordered" line.
 
-Both together means navigation is down and the run is waiting, not broken. A real failure shows `FAILED` and an error in the poll.
+Both together means navigation is down and the run is waiting, not broken. A real failure is expected to show `FAILED` and an error in the poll; that half was not observed in this task.
 
 ## If the demo looks hung: `navigation` is not running
 
-If `navigation` is down when the workflow schedules its activity, nothing fails. Dapr keeps retrying and the workflow stays in `RUNNING`. No error appeared in the `engineering` console, in the poll output or in the Diagrid run view (see below). From the audience's seat this looks identical to a bug.
+If `navigation` is down when the workflow schedules its activity, nothing fails and the workflow stays in `RUNNING`. Dapr is expected to be retrying the activity; I only observed the `RUNNING` status, not the retries. No error appeared in the `engineering` console, in the poll output or in the Diagrid run view (see below). From the audience's seat this looks identical to a bug.
 
 What it looked like (run `625bce1c-315d-4d57-80f5-b6e51a14c4c1`, `navigation` stopped with `aspire resource navigation stop`):
 
 - `POST /jumps/multi-app` returned an `instanceId` as normal.
 - `engineering` logged `Multi-app jump to Vesper Reach ordered for stardate 4821.4.` and then nothing more.
-- Polling `GET /jumps/<instanceId>` returned `"status":"RUNNING","output":null,"error":null` at 16:29:51, 16:30:11, 16:30:31 and 16:31:06, about 100 seconds after the POST at 16:29:25. It never moved to `FAILED`.
+- Polling `GET /jumps/<instanceId>` returned `"status":"RUNNING","output":null,"error":null` at 16:29:51, 16:30:11, 16:30:31 and 16:31:06, more than a minute after the POST (`navigation` was stopped at about 16:29:25 and the POST followed a few seconds later; the last poll was at 16:31:06). It never moved to `FAILED`.
 - No `navigation` log line, no `Commander Lindqvist` line, no error in the `engineering` console.
 - In the Diagrid run view (second hung run `aaa172c8-8c4f-43eb-8230-e515d1b46950`, looked at 60 seconds after the POST) the status was `running` and the history held only the `ExecutionStarted` event. There was **no pending `PlotCourseActivity` entry**: the graph showed only the start node. So the console does not show a waiting activity. It looks like a run that has not got to its first step.
 - The `navigation` app in the Diagrid project still showed `ready` while its process was stopped. Do not rely on that.
@@ -76,4 +76,4 @@ So if the jump sits in `RUNNING` with the `engineering` console silent right aft
 
 ## Yellow text on startup
 
-Both apps print `warn: Dapr.Workflow.Worker.WorkflowsFactory ... '<name>' is already registered` for every workflow and activity they register. It is cosmetic. It appears on `engineering` at the commit before demo 5 as well, so demo 5 did not add it, and the apps work normally. Do not scroll the startup logs on screen.
+Both apps print `warn: Dapr.Workflow.Worker.WorkflowsFactory ... '<name>' is already registered` for every workflow and activity they register. Pre-existing: it was reproduced on `engineering` at the commit before demo 5. The cause was not found and was not investigated further, and nothing was changed. Do not scroll the startup logs on screen.
