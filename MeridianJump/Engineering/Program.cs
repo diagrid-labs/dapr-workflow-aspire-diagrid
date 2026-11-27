@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Dapr.Workflow;
 using Engineering.Activities;
 using Engineering.Models;
@@ -41,11 +42,21 @@ app.MapGet("/jumps/{id}", async (string id, DaprWorkflowClient client) =>
         return Results.NotFound(new { error = $"No jump with instance id '{id}'." });
     }
 
+    // Output is read untyped so any workflow's result passes through, and only for
+    // Completed instances: a terminated or failed instance has no usable output.
+    object? output = null;
+    if (state.RuntimeStatus == WorkflowRuntimeStatus.Completed)
+    {
+        try { output = state.ReadOutputAs<JsonElement>(); }
+        catch (Exception) { output = null; }
+    }
+
     return Results.Ok(new
     {
         instanceId = id,
         status = state.RuntimeStatus.ToString().ToUpperInvariant(),
-        output = state.IsWorkflowCompleted ? state.ReadOutputAs<JumpResult>() : null
+        output,
+        error = state.RuntimeStatus == WorkflowRuntimeStatus.Failed ? state.FailureDetails?.ErrorMessage : null
     });
 });
 
