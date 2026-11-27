@@ -11,7 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.0" />
     <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
-    <PackageReference Include="Diagrid.Aspire.Hosting" Version="1.0.0-local.202611271357" />
+    <PackageReference Include="Diagrid.Aspire.Hosting" Version="1.0.0-local.202611271559" />
   </ItemGroup>
 
 </Project>
