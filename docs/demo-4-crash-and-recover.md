@@ -19,8 +19,25 @@ All three completed. Times in this document are UTC, as the logs print them. Loc
 1. `cd MeridianJump/AppHost` and run `aspire run`.
 2. Open the dashboard URL it prints. Find the `engineering` row on the Resources page. Leave `engineering-diagrid-proxy` alone.
 3. Check the `engineering` row shows `Running` and has the `http://localhost:5301` link.
-4. Open the **Console logs** page for `engineering` in the dashboard (`/consolelogs/resource/engineering`). Keep it open in its own browser tab, so you can watch the logs and click stop on the Resources page tab. In the verified run the console page was opened after the stop and showed the earlier lines; watching it in a second tab while stopping from the first was not tried. Starting `engineering` from the play button next to "Resource actions" on this page was done and worked (run `4069a39d`). That button showed a stop square while the app was running, but stopping from this page was not tried, so stop from the Resources page row, as in the verified run. The trash icon on this page appears to clear the view. Do not click it; that was not tested.
-5. In a second terminal, have the jump command ready (step 1). If you want a backup record, start `aspire logs engineering -t -f -n 1` there before step 1, or the lines from before the jump are lost.
+4. In a second terminal, start the log follow:
+
+   ```bash
+   aspire logs engineering -t -f -n 1
+   ```
+
+   This is the cue you act on, and it is what was running in the verified run. Start it before step 1 of the procedure, or the lines from before the jump are lost.
+5. Have the jump command ready in a third terminal, or in `demos.http`. The second one is busy following the logs.
+6. Leave the dashboard on the Resources page. That is where you stop the app. You open the **Console logs** page for `engineering` (`/consolelogs/resource/engineering`) after the stop, which is what the verified run did, and it still holds the lines from before the stop for the audience to read.
+
+## Not tried
+
+Nobody has rehearsed these, so do not build the demo on them.
+
+- Keeping the Console logs page open in a second browser tab, watching it for the cue and stopping from the Resources tab.
+- Stopping `engineering` from the Console logs page. The play button there showed a stop square while the app was running, but it was never clicked. Stop from the Resources page row.
+- The trash icon on the Console logs page. It looks like it clears the view. Do not click it.
+
+Starting `engineering` from the play button next to "Resource actions" on the Console logs page was done and worked (run `4069a39d`).
 
 ## The procedure
 
@@ -32,9 +49,9 @@ All three completed. Times in this document are UTC, as the logs print them. Loc
 
    Copy the `instanceId` from the response.
 
-2. Watch the console logs. **Do not click stop until you see the line starting `Commander Lindqvist brings the warp core up`.** If you stop before it appears, PlotCourse runs a second time and the proof is gone (see "Do not stop too early" below). That line appears about 2 seconds after the POST, and the warp core step then runs for 6 seconds, so you have a few seconds to act.
+2. Watch the terminal running `aspire logs engineering -t -f -n 1`. **Do not click stop until you see the line starting `Commander Lindqvist brings the warp core up`.** If you stop before it appears, PlotCourse runs a second time and the proof is gone (see "Do not stop too early" below). That line appears about 2 seconds after the POST, and the warp core step then runs for 6 seconds. In the run under Evidence below the gap between that line and the stop was about 3.5 seconds, by the timestamps. I did not time acting on the cue live, so practise it.
 3. Click the stop button (the filled square) on the `engineering` row of the Resources page. The state changes to `Finished`, and the console shows `Executing command 'stop'.` and `Application is shutting down...`.
-   - If the button misbehaves, run `aspire resource engineering stop` in the second terminal. It does the same thing.
+   - If the button misbehaves, run `aspire resource engineering stop` from the terminal you sent the jump from. It does the same thing.
 4. Say what the audience is looking at: the app is gone, the workflow is not. Wait about 5 seconds.
 5. Click the same button again (it is now a play button), or run `aspire resource engineering start`. The state goes back to `Running`.
 6. Poll the run:
@@ -126,7 +143,7 @@ The workflow still completed. But PlotCourse had started and the app died before
 
 ## Logs from the terminal
 
-`aspire logs engineering` run after a restart shows only the new process, not the lines from before the stop. The dashboard console page and the follow command (`aspire logs engineering -t -f -n 1`, started before the jump) both keep the lines across the restart. Use one of those, not a fresh `aspire logs`.
+`aspire logs engineering` run after a restart shows only the new process, not the lines from before the stop. The follow command (`aspire logs engineering -t -f -n 1`, started before the jump) keeps the lines across the restart, and so does the dashboard console page. Never reach for a fresh `aspire logs` to make the point.
 
 ## Restart with nothing running
 

@@ -57,7 +57,7 @@ scripts/pack-integration.ps1 -Path ../diagrid-aspire   # Windows PowerShell
 
 The script prints the commit it packed and a `Version:` line such as `1.0.0-local.202611271559`.
 
-I verified the demos against that exact build, `1.0.0-local.202611271559`, packed from `diagrid-aspire` commit `7eca462`. That commit is now merged upstream as `17bbd52`. It fixes a bug where the second `aspire run` hung forever. A pack from `main` contains the fix, but it is a newer build. I ran the steps in this README once more from a clean copy with a `main` pack, `1.0.0-local.202611271755` from `diagrid-aspire` commit `9504a6f`, and every request in `demos.http` behaved as described below. That was one pass. The full verification of all five demos, including the Diagrid console checks, was on `...1559`.
+I verified the demos against that exact build, `1.0.0-local.202611271559`, packed from `diagrid-aspire` commit `7eca462`. That commit is now merged upstream as `17bbd52`. It fixes a bug where the second `aspire run` hung forever. A pack from `main` contains the fix, but it is a newer build. I ran the steps in this README once more from a clean copy with a `main` pack, `1.0.0-local.202611271755` from `diagrid-aspire` commit `9504a6f`. On that pass every start and poll request in `demos.http` returned what it says below. I did not re-check everything, though. I drove demo 4 from the CLI rather than the dashboard, I never sat out demo 3's timeout again, and I did not time demo 2 again. The full verification of all five demos, including the Diagrid console checks, was on `...1559`.
 
 Every pack gets a new timestamp in its version, so yours will not match the version pinned in `MeridianJump/AppHost/AppHost.csproj`. Point the project at yours:
 
@@ -66,6 +66,8 @@ dotnet add MeridianJump/AppHost/AppHost.csproj package Diagrid.Aspire.Hosting --
 ```
 
 If you skip that step after packing, the build still succeeds, but with a different integration build than the one I verified (see above). The only sign is warning `NU1603`: pinned version not found, a newer one resolved. It is easy to miss in the build output. Treat the demos as unverified on that build. If you never packed, restore fails with `error NU1101: Unable to find package Diagrid.Aspire.Hosting`.
+
+`1.0.0-local.202611271559` only exists in the `local-packages/` folder of the machine that packed it, and that folder is not in git. So a fresh clone cannot get the verified build, mine included. The livestream runs from this checkout with that folder intact, and I do not repack after the dry run. If you are cloning this to try the demos, your own pack is the build you will be on.
 
 ### 2. Build
 
@@ -102,7 +104,7 @@ All demos take the same body:
 { "destination": "Vesper Reach", "stardate": "4821.3" }
 ```
 
-Every start call returns `202` with an `instanceId`. Poll the run with `GET /jumps/{instanceId}`, which returns a `status` (`RUNNING` or `COMPLETED`, or `FAILED` on an error) and, once completed, an `output`.
+Every start call returns `202` with an `instanceId`. Poll the run with `GET /jumps/{instanceId}`, which returns a `status` and, once completed, an `output`. The status is `RUNNING` or `COMPLETED`, or `FAILED` on an error. A first poll sent straight after the start can also show `PENDING`, which means the run is scheduled and the worker has not picked it up yet.
 
 ### Demo 1: chaining
 
@@ -159,7 +161,7 @@ If `navigation` is not running, no failure showed up. Dapr is expected to be ret
 
 ## Run of show
 
-This section is for the presenter. The order is chaining, crash and recover, human in the loop, fan-out, multi-app, which is demos 1, 4, 3, 2, 5. Start `aspire run` before the stream. Keep one browser tab on the dashboard Resources page and a terminal for `curl` or `demos.http`. For demo 4, the plan is the sequence that was verified: stop `engineering` from the Resources page, then open its Console logs page, where the lines from before the stop are still present. To catch the cue line before you stop, run `aspire logs engineering -t -f -n 1` in a second terminal before the POST. Keeping the Console logs page open in its own tab while stopping from the Resources tab was not tried, so try it at rehearsal before relying on it (see [`docs/demo-4-crash-and-recover.md`](docs/demo-4-crash-and-recover.md)). On Windows PowerShell, use `curl.exe` instead of `curl`, or send the requests from `demos.http`. In PowerShell 5.1 `curl` is an alias that does not take these arguments. Check that `navigation` shows `Running`, because a stopped `navigation` makes demo 5 look broken.
+This section is for the presenter. The order is chaining, crash and recover, human in the loop, fan-out, multi-app, which is demos 1, 4, 3, 2, 5. Start `aspire run` before the stream. Keep one browser tab on the dashboard Resources page and a terminal for `curl` or `demos.http`. For demo 4 there is one cue source, the one that was running in the verified run: `aspire logs engineering -t -f -n 1` in a second terminal, started before the POST. Watch that terminal for the warp core line, stop `engineering` from the Resources page, and open its Console logs page afterwards, where the lines from before the stop are still present. By the timestamps in [`docs/demo-4-crash-and-recover.md`](docs/demo-4-crash-and-recover.md), the gap between the cue line and the stop was about 3.5 seconds. I did not time acting on that cue live, so rehearse it before the stream. Watching the Console logs page in its own tab instead was not tried, so do not plan around it. On Windows PowerShell, use `curl.exe` instead of `curl`, or send the requests from `demos.http`. In PowerShell 5.1 `curl` is an alias that does not take these arguments. Check that `navigation` shows `Running`, because a stopped `navigation` makes demo 5 look broken.
 
 | Demo | Do | Say | Point at |
 |---|---|---|---|
@@ -169,15 +171,25 @@ This section is for the presenter. The order is chaining, crash and recover, hum
 | 2 | `POST /prejump-checks`, poll | "Four checks at once. Sixteen seconds one after the other, about seven this way." | The checks starting together in the console |
 | 5 | `POST /jumps/multi-app`, poll | "The workflow lives in engineering. Its first step runs in a different app." | The officer's name in the `navigation` console and the `course` field. Not the Diagrid console |
 
-Demo 4 step by step. After step 4 the restart prints the startup warnings in the console. Stay at the bottom of the console and carry on, since the warnings are the known noise from the startup note above. Do not click stop until the console shows the line starting `Commander Lindqvist brings the warp core up`. That line appears about 2 seconds after the POST, and the warp core step then runs for 6 seconds.
+Demo 4 step by step. After step 4 the restart prints the startup warnings in the console. Stay at the bottom of the console and carry on, since the warnings are the known noise from the startup note above. Do not click stop until the `aspire logs` terminal shows the line starting `Commander Lindqvist brings the warp core up`. That line appears about 2 seconds after the POST, and the warp core step then runs for 6 seconds.
 
-1. Send `POST /jumps` and copy the `instanceId`.
-2. When the warp core line appears, click stop on the `engineering` row of the Resources page. Or run `aspire resource engineering stop`.
+1. With `aspire logs engineering -t -f -n 1` already running in a second terminal, send `POST /jumps` and copy the `instanceId`.
+2. When the warp core line appears in that terminal, click stop on the `engineering` row of the Resources page. Or run `aspire resource engineering stop`.
 3. Wait about 5 seconds. Do not poll while the app is stopped, because the connection is refused.
 4. Click start on the same row, or run `aspire resource engineering start`.
 5. Poll `GET /jumps/<instanceId>`. In the runs I did it showed `COMPLETED` 10 to 15 seconds after the restart.
 
 If it does not complete, the recovery steps in [`docs/demo-4-crash-and-recover.md`](docs/demo-4-crash-and-recover.md) apply. They were not rehearsed.
+
+## Clean up
+
+Stop the apps with Ctrl-C in the terminal running `aspire run`. That leaves the Diagrid project behind. When you are done with the demos, remove it:
+
+```bash
+diagrid project delete meridian-jump
+```
+
+On the free tier a leftover `meridian-jump` can block the next project you want to create.
 
 ## Links
 
