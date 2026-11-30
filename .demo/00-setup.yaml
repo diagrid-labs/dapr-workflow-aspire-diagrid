@@ -1,0 +1,37 @@
+title: 00 - Setup
+version: 3
+description: Run this before the stream. It starts the application and opens the dashboard.
+scenes:
+  - title: Presentation view
+    moves:
+      - action: setPresentationView
+
+  - title: Start the application
+    moves:
+      - action: executeTerminalCommand
+        command: cd MeridianJump/AppHost
+        terminalId: aspire-run
+        insertTypingMode: character-by-character
+        insertTypingSpeed: 50
+      - action: executeTerminalCommand
+        command: aspire run
+        terminalId: aspire-run
+        insertTypingMode: character-by-character
+        insertTypingSpeed: 75
+
+  - title: Open the dashboard
+    moves:
+      - action: waitForTimeout
+        timeout: 12000
+      - action: openWebsite
+        url: http://localhost:15301
+
+  - title: Check engineering AND navigation both show Running
+    moves:
+      - action: showInfoMessage
+        message: >-
+          Both apps must show Running before the demos start. A stopped navigation makes demo 5 look
+          broken: the workflow sits at RUNNING with no error and nothing says why. If the dashboard
+          did not open, use the URL that aspire run printed in the terminal. The port 15301 was the
+          same on four runs on the machine these acts were written on, but it was never checked on
+          another machine.

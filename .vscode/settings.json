@@ -1,0 +1,12 @@
+{
+    "demoTime.defaultFileType": "yaml",
+    "demoTime.highlightBlur": 2,
+    "demoTime.presentationViewToggles": [
+        "tabs",
+        "sideBar",
+        "panel"
+    ],
+    "workbench.statusBar.visible": true,
+    "workbench.editor.showTabs": "none",
+    "workbench.activityBar.location": "default"
+}
