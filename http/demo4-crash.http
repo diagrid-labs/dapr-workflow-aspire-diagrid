@@ -1,0 +1,16 @@
+# Demo 4: crash and recover. The same request as demo 1.
+# Do not stop the app until the console shows "Commander Lindqvist brings the warp core up".
+# The full procedure is in ../docs/demo-4-crash-and-recover.md.
+
+@engineering = http://localhost:5301
+
+### Start the jump that will be interrupted.
+# @name crashJump
+POST {{engineering}}/jumps
+Content-Type: application/json
+
+{ "destination": "Vesper Reach", "stardate": "4821.3" }
+
+###
+# Poll this after the restart, not while the app is stopped.
+GET {{engineering}}/jumps/{{crashJump.response.body.instanceId}}

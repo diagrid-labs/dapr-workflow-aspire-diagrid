@@ -1,0 +1,13 @@
+# Demo 2: fan-out. Four subsystem checks at once (about 7 seconds, against 16 one after the other).
+
+@engineering = http://localhost:5301
+
+### Start the pre-jump checks.
+# @name checks
+POST {{engineering}}/prejump-checks
+Content-Type: application/json
+
+{ "destination": "Vesper Reach", "stardate": "4821.3" }
+
+###
+GET {{engineering}}/jumps/{{checks.response.body.instanceId}}

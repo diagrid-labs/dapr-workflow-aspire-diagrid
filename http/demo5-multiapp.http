@@ -1,0 +1,15 @@
+# Demo 5: multi-app. The first activity runs in the navigation app.
+# If navigation is not running, this stays RUNNING with no error. See ../docs/demo-5-multi-app.md.
+
+@engineering = http://localhost:5301
+
+### Start the multi-app jump.
+# @name multiApp
+POST {{engineering}}/jumps/multi-app
+Content-Type: application/json
+
+{ "destination": "Vesper Reach", "stardate": "4821.3" }
+
+###
+# The proof is the officer's name in the navigation console and in the course field of the output.
+GET {{engineering}}/jumps/{{multiApp.response.body.instanceId}}

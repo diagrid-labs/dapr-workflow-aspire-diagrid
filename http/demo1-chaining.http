@@ -1,0 +1,14 @@
+# Demo 1: chaining. Four activities, one after the other (about 14 seconds).
+
+@engineering = http://localhost:5301
+
+### Start the jump.
+# @name jump
+POST {{engineering}}/jumps
+Content-Type: application/json
+
+{ "destination": "Vesper Reach", "stardate": "4821.3" }
+
+###
+# Run this a few times while the jump is going: RUNNING, then COMPLETED with the output.
+GET {{engineering}}/jumps/{{jump.response.body.instanceId}}
