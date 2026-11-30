@@ -60,8 +60,10 @@ app.MapPost("/jumps/{id}/authorize", async (string id, bool? approved, DaprWorkf
         return Results.NotFound(new { error = $"No jump with instance id '{id}'." });
     }
 
-    // Pending counts as raisable: an instance sits there between the schedule call and the
-    // worker picking it up, and Dapr buffers an event raised before the wait is reached.
+    // Pending counts as raisable: an instance can sit there between the schedule call and the
+    // worker picking it up. This arm is defensive. I never caught an instance in that state,
+    // and an event raised before the workflow reaches its wait is expected to be buffered
+    // rather than lost, which I also did not verify.
     if (state.RuntimeStatus is not (WorkflowRuntimeStatus.Running or WorkflowRuntimeStatus.Pending))
     {
         return Results.Conflict(new { error = $"Jump '{id}' is already {state.RuntimeStatus.ToString().ToLowerInvariant()}, nothing left to authorise." });

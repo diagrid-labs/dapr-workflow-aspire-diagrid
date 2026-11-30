@@ -87,7 +87,7 @@ All demos take the same body:
 { "destination": "Vesper Reach", "stardate": "4821.3" }
 ```
 
-Every start call returns `202` with an `instanceId`. Poll the run with `GET /jumps/{instanceId}`, which returns a `status` and, once completed, an `output`. The status is `RUNNING` or `COMPLETED`, or `FAILED` on an error. A first poll sent straight after the start can also show `PENDING`, which means the run is scheduled and the worker has not picked it up yet.
+Every start call returns `202` with an `instanceId`. Poll the run with `GET /jumps/{instanceId}`, which returns a `status` and, once completed, an `output`. The status is `RUNNING` or `COMPLETED`, or `FAILED` on an error. `PENDING` means a run is scheduled and the worker has not picked it up yet. The authorize endpoint accepts that state, but I never managed to observe it: five starts, polled hard straight after the `202`, showed `RUNNING` every time.
 
 ### Demo 1: chaining
 
