@@ -57,7 +57,7 @@ scripts/pack-integration.ps1 -Path ../diagrid-aspire   # Windows PowerShell
 
 The script prints the commit it packed and a `Version:` line such as `1.0.0-local.202611271559`.
 
-I verified the demos against that exact build, `1.0.0-local.202611271559`, packed from `diagrid-aspire` commit `7eca462`. That commit is now merged upstream as `17bbd52`. It fixes a bug where the second `aspire run` hung forever. A pack from `main` contains the fix, but it is a newer build than the one I tested.
+I verified the demos against that exact build, `1.0.0-local.202611271559`, packed from `diagrid-aspire` commit `7eca462`. That commit is now merged upstream as `17bbd52`. It fixes a bug where the second `aspire run` hung forever. A pack from `main` contains the fix, but it is a newer build. I ran the steps in this README once more from a clean copy with a `main` pack, `1.0.0-local.202611271755` from `diagrid-aspire` commit `9504a6f`, and every request in `demos.http` behaved as described below. That was one pass. The full verification of all five demos, including the Diagrid console checks, was on `...1559`.
 
 Every pack gets a new timestamp in its version, so yours will not match the version pinned in `MeridianJump/AppHost/AppHost.csproj`. Point the project at yours:
 
@@ -65,7 +65,7 @@ Every pack gets a new timestamp in its version, so yours will not match the vers
 dotnet add MeridianJump/AppHost/AppHost.csproj package Diagrid.Aspire.Hosting --version <the Version line>
 ```
 
-If you skip that step, the result depends on the pack. After a successful pack the build still works: NuGet resolves your newer build and prints warning `NU1603` (pinned version not found, a newer one resolved). If you never packed, restore fails with `error NU1101: Unable to find package Diagrid.Aspire.Hosting`.
+If you skip that step after packing, the build still succeeds, but with a different integration build than the one I verified (see above). The only sign is warning `NU1603`: pinned version not found, a newer one resolved. It is easy to miss in the build output. Treat the demos as unverified on that build. If you never packed, restore fails with `error NU1101: Unable to find package Diagrid.Aspire.Hosting`.
 
 ### 2. Build
 
@@ -89,8 +89,8 @@ I verified the demos on the organization `Marc-prod`.
 ### Before you screen-share
 
 - Do not run `aspire describe` on screen. It prints `DAPR_API_TOKEN` and an OTLP key in plain text. To look at a resource, use the Resources page in the dashboard, or `aspire resource <name> <command>`.
-- Both apps print `warn: Dapr.Workflow.Worker.WorkflowsFactory ... '<name>' is already registered` at startup, for every workflow and activity. This was already there before demo 5 was added. I did not find the cause and changed nothing. Do not scroll the startup logs on screen.
-- The Diagrid console may not show the proof for demo 5. As far as I could check through the Diagrid tools, activity inputs and outputs are withheld at the organization's data-sharing level, so the officer's name is not visible. I did not look at the web console by eye. See [`docs/demo-5-multi-app.md`](docs/demo-5-multi-app.md).
+- Both apps print `warn: Dapr.Workflow.Worker.WorkflowsFactory ... '<name>' is already registered` at startup, for every workflow and activity. This was already there before demo 5 was added. I did not find the cause and changed nothing. Do not scroll up through the startup logs on screen.
+- The Diagrid console may not show the proof for demo 5. As far as I could check through the Diagrid MCP tools, which return the record of a workflow run, activity inputs and outputs are withheld at the organization's data-sharing level, so the officer's name is not visible. I did not look at the web console by eye. See [`docs/demo-5-multi-app.md`](docs/demo-5-multi-app.md).
 
 ## The demos
 
@@ -155,11 +155,11 @@ curl localhost:5301/jumps/<instanceId>
 
 The workflow runs in `engineering`, but its first activity runs in `navigation`. The proof is the officer's name. The `navigation` console prints `Navigation: Ensign Mira Varga plots a course`, the `course` field in the output starts with `Ensign Varga's course`, and the `engineering` console has no Lieutenant Commander Okafor line.
 
-If `navigation` is not running, nothing fails. The run stays `RUNNING` and no error appeared in the `engineering` console, the poll output or the Diagrid run view. If a demo 5 run looks hung, check the `navigation` row on the Resources page first. Starting `navigation` lets the same run finish. The evidence is in [`docs/demo-5-multi-app.md`](docs/demo-5-multi-app.md).
+If `navigation` is not running, no failure showed up. Dapr is expected to be retrying the activity, but I only observed the `RUNNING` status, not the retries. The run stayed `RUNNING` and no error appeared in the `engineering` console, the poll output or the Diagrid run view. If a demo 5 run looks hung, check the `navigation` row on the Resources page first. Starting `navigation` lets the same run finish. The evidence is in [`docs/demo-5-multi-app.md`](docs/demo-5-multi-app.md).
 
 ## Run of show
 
-This section is for the presenter. The order is chaining, crash and recover, human in the loop, fan-out, multi-app, which is demos 1, 4, 3, 2, 5. Start `aspire run` before the stream. Keep one browser tab on the dashboard Resources page, one on the `engineering` Console logs page, and a terminal for `curl` or `demos.http`. Watching the console in a second tab while stopping from the first was not tried, see [`docs/demo-4-crash-and-recover.md`](docs/demo-4-crash-and-recover.md). On Windows PowerShell, use `curl.exe` instead of `curl`, or send the requests from `demos.http`. In PowerShell 5.1 `curl` is an alias that does not take these arguments. Check that `navigation` shows `Running`, because a stopped `navigation` makes demo 5 look broken.
+This section is for the presenter. The order is chaining, crash and recover, human in the loop, fan-out, multi-app, which is demos 1, 4, 3, 2, 5. Start `aspire run` before the stream. Keep one browser tab on the dashboard Resources page and a terminal for `curl` or `demos.http`. For demo 4, the plan is the sequence that was verified: stop `engineering` from the Resources page, then open its Console logs page, where the lines from before the stop are still present. To catch the cue line before you stop, run `aspire logs engineering -t -f -n 1` in a second terminal before the POST. Keeping the Console logs page open in its own tab while stopping from the Resources tab was not tried, so try it at rehearsal before relying on it (see [`docs/demo-4-crash-and-recover.md`](docs/demo-4-crash-and-recover.md)). On Windows PowerShell, use `curl.exe` instead of `curl`, or send the requests from `demos.http`. In PowerShell 5.1 `curl` is an alias that does not take these arguments. Check that `navigation` shows `Running`, because a stopped `navigation` makes demo 5 look broken.
 
 | Demo | Do | Say | Point at |
 |---|---|---|---|
@@ -169,7 +169,7 @@ This section is for the presenter. The order is chaining, crash and recover, hum
 | 2 | `POST /prejump-checks`, poll | "Four checks at once. Sixteen seconds one after the other, about seven this way." | The checks starting together in the console |
 | 5 | `POST /jumps/multi-app`, poll | "The workflow lives in engineering. Its first step runs in a different app." | The officer's name in the `navigation` console and the `course` field. Not the Diagrid console |
 
-Demo 4 step by step. After step 4 the restart prints the startup warnings in the console. Keep it scrolled to the bottom and carry on. Do not click stop until the console shows the line starting `Commander Lindqvist brings the warp core up`. That line appears about 2 seconds after the POST, and the warp core step then runs for 6 seconds.
+Demo 4 step by step. After step 4 the restart prints the startup warnings in the console. Stay at the bottom of the console and carry on, since the warnings are the known noise from the startup note above. Do not click stop until the console shows the line starting `Commander Lindqvist brings the warp core up`. That line appears about 2 seconds after the POST, and the warp core step then runs for 6 seconds.
 
 1. Send `POST /jumps` and copy the `instanceId`.
 2. When the warp core line appears, click stop on the `engineering` row of the Resources page. Or run `aspire resource engineering stop`.
