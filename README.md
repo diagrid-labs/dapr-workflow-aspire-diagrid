@@ -136,7 +136,7 @@ curl localhost:5301/jumps/<instanceId>
 curl -X POST localhost:5301/jumps/<instanceId>/authorize
 ```
 
-The workflow plots a course, then parks until the captain authorizes. Polling shows `RUNNING`. After the authorize call it completes with the outcome `Approved`. Add `?approved=false` to the authorize call to see a refusal. The workflow is set to time out after 2 minutes without an authorization and abort the jump. I did not wait out the timeout.
+The workflow plots a course, then parks until the captain authorizes. Polling shows `RUNNING`. After the authorize call it completes with the outcome `Approved`. Add `?approved=false` to the authorize call to see a refusal. The workflow is set to time out after 2 minutes without an authorization and abort the jump. I checked that branch once with the timer temporarily shortened to 20 seconds: the run reached `COMPLETED` with the outcome `TimedOut` and the detail `Jump aborted: no authorisation arrived in time`. I have never sat out the full 2 minutes, so the wall clock itself is untested.
 
 A workflow can wait for an outside event, with a durable timer guarding the wait.
 
