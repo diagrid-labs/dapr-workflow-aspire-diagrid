@@ -35,7 +35,6 @@ flowchart LR
 - [.NET SDK 10](https://dotnet.microsoft.com/download). Built with `10.0.402`.
 - The [Aspire CLI](https://aspire.dev). The `Aspire.Hosting.*` packages in this repo are 17.0.0. The Aspire CLI I used was 13.6.0, and it ran them fine. I did not try other CLI versions.
 - The [Diagrid CLI](https://docs.diagrid.io). The integration documents 1.85.0 or newer as its floor. I used 1.141.0.
-- A local clone of [`diagridio/diagrid-aspire`](https://github.com/diagridio/diagrid-aspire), explained in the next section.
 
 Log in once:
 
@@ -45,37 +44,13 @@ diagrid login
 
 ## Set up
 
-### 1. Pack the Diagrid integration
-
-The AppHost uses the `Diagrid.Aspire.Hosting` package, which is not published to NuGet yet. This repo packs it from a clone into `local-packages/`, and `nuget.config` already lists that folder as a package source.
-
-```bash
-git clone https://github.com/diagridio/diagrid-aspire ../diagrid-aspire
-scripts/pack-integration.sh ../diagrid-aspire          # macOS or Linux
-scripts/pack-integration.ps1 -Path ../diagrid-aspire   # Windows PowerShell
-```
-
-The script prints the commit it packed and a `Version:` line such as `1.0.0-local.202611271559`.
-
-I verified the demos against that exact build, `1.0.0-local.202611271559`, packed from `diagrid-aspire` commit `7eca462`. That commit is now merged upstream as `17bbd52`. It fixes a bug where the second `aspire run` hung forever. A pack from `main` contains the fix, but it is a newer build. I ran the steps in this README once more from a clean copy with a `main` pack, `1.0.0-local.202611271755` from `diagrid-aspire` commit `9504a6f`. On that pass every start and poll request in `demos.http` returned what it says below. I did not re-check everything, though. I drove demo 4 from the CLI rather than the dashboard, I never sat out demo 3's timeout again, and I did not time demo 2 again. The full verification of all five demos, including the Diagrid console checks, was on `...1559`.
-
-Every pack gets a new timestamp in its version, so yours will not match the version pinned in `MeridianJump/AppHost/AppHost.csproj`. Point the project at yours:
-
-```bash
-dotnet add MeridianJump/AppHost/AppHost.csproj package Diagrid.Aspire.Hosting --version <the Version line>
-```
-
-If you skip that step after packing, the build still succeeds, but with a different integration build than the one I verified (see above). The only sign is warning `NU1603`: pinned version not found, a newer one resolved. It is easy to miss in the build output. Treat the demos as unverified on that build. If you never packed, restore fails with `error NU1101: Unable to find package Diagrid.Aspire.Hosting`.
-
-`1.0.0-local.202611271559` only exists in the `local-packages/` folder of the machine that packed it, and that folder is not in git. So a fresh clone cannot get the verified build, mine included. The livestream runs from this checkout with that folder intact, and I do not repack after the dry run. If you are cloning this to try the demos, your own pack is the build you will be on.
-
-### 2. Build
+### 1. Build
 
 ```bash
 dotnet build MeridianJump/MeridianJump.sln
 ```
 
-### 3. Run
+### 2. Run
 
 ```bash
 cd MeridianJump/AppHost
@@ -84,9 +59,17 @@ aspire run
 
 `aspire run` prints a dashboard URL. Open it and wait until `engineering` and `navigation` both show `Running` on the Resources page.
 
-At startup the integration uses the Diagrid CLI to create the Diagrid project `meridian-jump` if your organization does not have one, or to connect to it if it does. It registers `engineering` and `navigation` as apps in that project and starts a proxy resource next to each (`engineering-diagrid-proxy`, `navigation-diagrid-proxy`). The project is created with managed workflow enabled. The AppHost sets no region, so a new project gets the CLI's default for your organization. Mine is in `diagrid-aws-eu-west`. I did not watch a first run in an organization with no `meridian-jump`, so expect that start to be slower and less predictable than later ones.
+At startup the integration uses the Diagrid CLI to create the Diagrid project `meridian-jump` if your organization does not have one, or to connect to it if it does. It registers `engineering` and `navigation` as apps in that project and starts a proxy resource next to each (`engineering-diagrid-proxy`, `navigation-diagrid-proxy`). The AppHost sets no region, so a new project gets the CLI's default for your organization. Mine is in `diagrid-aws-eu-west`. I did not watch a first run in an organization with no `meridian-jump`, so expect that start to be slower and less predictable than later ones.
 
-I verified the demos on the organization `Marc-prod`.
+The project is created with managed workflow enabled, because the AppHost passes `EnableManagedWorkflow = true` and the workflows have no other state store to use. From Diagrid CLI 1.119.0 a new project gets a managed workflow store by default, so on a recent CLI the flag changes nothing. It is there for anyone nearer the 1.85.0 floor, where the old default was to leave the project without one.
+
+I verified the demos on the organization `Marc-prod`, against `Diagrid.Aspire.Hosting` 2.0.0 from NuGet.
+
+All five ran and finished. Demo 1 took about 14 seconds and demo 2 about 7. Demo 3 went down both the approval and the refusal path. Demo 5's output carried Ensign Varga's name in the course field, which is the proof the activity ran in the other app. Demo 4 I stopped mid-run and restarted, and the same instance id completed afterwards. After the restart `PlotCourseActivity` did not run again, because its result was already durable, while the activity that was in flight when I stopped did run again.
+
+Two consecutive `aspire run` invocations both reached a listening 5301, the second in about 9 seconds, with the first confirmed stopped in between.
+
+What I did not re-check on 2.0.0: the Diagrid console, a first run in an organization that has no `meridian-jump`, and the full two-minute authorisation timeout. The abort branch was checked once with the timer shortened to 20 seconds, on an earlier build, and I did not repeat it here. I also drove demo 4 with `aspire resource engineering stop` rather than the dashboard Resources page, and caught the warp core cue by polling `aspire logs` rather than watching a live tail, so the stage procedure in [`docs/demo-4-crash-and-recover.md`](docs/demo-4-crash-and-recover.md) is the one from the earlier verified run, not from this pass.
 
 ### Before you screen-share
 
