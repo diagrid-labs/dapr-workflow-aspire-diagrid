@@ -11,6 +11,7 @@ scenes:
       - action: highlight
         path: MeridianJump/Engineering/Workflows/AuthorizedJumpWorkflow.cs
         startPlaceholder: WaitForExternalEventAsync
+        endPlaceholder: "ex is TimeoutException or OperationCanceledException"
         highlightWholeLine: true
 
   - title: Start a jump that needs authorisation
@@ -31,9 +32,7 @@ scenes:
   - title: It is waiting, not stuck
     moves:
       - action: focusTerminal
-        terminalId: aspire-run
-      - action: executeVSCodeCommand
-        command: workbench.action.terminal.toggleTerminal
+        terminalId: aspire-logs
 
   - title: SEND THE POLL - it shows RUNNING
     moves:

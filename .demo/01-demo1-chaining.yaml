@@ -30,15 +30,14 @@ scenes:
   - title: Watch the activities run
     moves:
       - action: focusTerminal
-        terminalId: aspire-run
-      - action: executeVSCodeCommand
-        command: workbench.action.terminal.toggleTerminal
+        terminalId: aspire-logs
 
-  - title: Poll the run, then show the finished output
+  - title: SEND THE POLL - RUNNING, then COMPLETED with the output
     moves:
       - action: open
         path: http/demo1-chaining.http
       - action: highlight
         path: http/demo1-chaining.http
-        startPlaceholder: GET {{engineering}}/jumps/{{jump.response.body.instanceId}}
+        startPlaceholder: "# Run this a few times while the jump is going"
+        endPlaceholder: GET {{engineering}}/jumps/{{jump.response.body.instanceId}}
         highlightWholeLine: true

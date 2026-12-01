@@ -34,9 +34,7 @@ scenes:
   - title: Four at once
     moves:
       - action: focusTerminal
-        terminalId: aspire-run
-      - action: executeVSCodeCommand
-        command: workbench.action.terminal.toggleTerminal
+        terminalId: aspire-logs
 
   - title: SEND THE POLL - one verdict from four reports
     moves:
@@ -44,5 +42,6 @@ scenes:
         path: http/demo2-fanout.http
       - action: highlight
         path: http/demo2-fanout.http
-        startPlaceholder: GET {{engineering}}/jumps/{{checks.response.body.instanceId}}
+        startPlaceholder: "### Poll it. One verdict, folded back from four reports."
+        endPlaceholder: GET {{engineering}}/jumps/{{checks.response.body.instanceId}}
         highlightWholeLine: true

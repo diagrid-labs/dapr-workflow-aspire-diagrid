@@ -30,9 +30,13 @@ For each act, the question is the same: does every scene do what its title says?
 
 ### `00-setup`
 
-The one to watch here is the terminal. The act starts the app in a terminal it names `aspire-run`, and every later act's reveal scene looks for that name. If a later act opens a new empty terminal instead of focusing the running one, the name is the reason.
+The act creates three terminals: `aspire-run` for the application, `aspire-logs` for the engineering log follow, and `aspire-cmd` for demo 4's stop and start. Check all three appear and are named.
 
-It then opens the dashboard at `http://localhost:15301`. That port was the same across four runs on the machine the acts were written on, but it was never checked anywhere else. If the page does not open, use the URL `aspire run` printed and tell Marc, because the act hardcodes it.
+`aspire-logs` is the one the demos reveal. It runs `aspire logs engineering -t -f`. Confirm it streams activity lines once a demo is running, because `aspire run` itself prints only a status table and no application logs. That command form is the one `demo-4-crash-and-recover.md` records from an earlier verified run; the follow was not re-run while these acts were written.
+
+If a later act opens a new empty terminal instead of focusing the running one, a terminal name is the reason.
+
+It then opens the dashboard at `http://localhost:15301`. Two things can go wrong. The port was the same across four runs on the machine the acts were written on but was never checked anywhere else, so if nothing opens, use the URL `aspire run` printed and say so, because the act hardcodes it. And the dashboard asks for a browser token the first time: the printed URL carries it, a bare `http://localhost:15301` does not. Log in once here, or demo 4's deep link to the console page lands on a login screen in front of the audience.
 
 Do not go on until `engineering` and `navigation` both show `Running`.
 

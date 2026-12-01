@@ -33,16 +33,16 @@ scenes:
       - action: executeTerminalCommand
         command: aspire resource engineering stop
         terminalId: aspire-cmd
-        insertTypingMode: character-by-character
-        insertTypingSpeed: 50
+        autoExecute: true
+        insertTypingMode: instant
 
   - title: Start it again
     moves:
       - action: executeTerminalCommand
         command: aspire resource engineering start
         terminalId: aspire-cmd
-        insertTypingMode: character-by-character
-        insertTypingSpeed: 50
+        autoExecute: true
+        insertTypingMode: instant
 
   - title: The same run finished, with no new request
     moves:
@@ -50,5 +50,6 @@ scenes:
         path: http/demo4-crash.http
       - action: highlight
         path: http/demo4-crash.http
-        startPlaceholder: GET {{engineering}}/jumps/{{crashJump.response.body.instanceId}}
+        startPlaceholder: "# Poll this after the restart"
+        endPlaceholder: GET {{engineering}}/jumps/{{crashJump.response.body.instanceId}}
         highlightWholeLine: true

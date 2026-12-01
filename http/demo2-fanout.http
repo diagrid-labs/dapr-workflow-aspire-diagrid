@@ -9,5 +9,5 @@ Content-Type: application/json
 
 { "destination": "Vesper Reach", "stardate": "4821.3" }
 
-###
+### Poll it. One verdict, folded back from four reports.
 GET {{engineering}}/jumps/{{checks.response.body.instanceId}}

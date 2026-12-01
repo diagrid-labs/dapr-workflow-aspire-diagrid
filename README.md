@@ -87,6 +87,8 @@ All demos take the same body:
 { "destination": "Vesper Reach", "stardate": "4821.3" }
 ```
 
+REST Client resolves `{{jump.response.body.instanceId}}` from the named request above it, and only once that request has been sent in the same file. Send a `GET` before its `POST` and the placeholder goes out as text: the reply is `404` with `{"error":"No jump with instance id '{{jump.response.body.instanceId}}'."}`, which names its own cause. Send the `POST` and try again.
+
 Every start call returns `202` with an `instanceId`. Poll the run with `GET /jumps/{instanceId}`, which returns a `status` and, once completed, an `output`. The status is `RUNNING` or `COMPLETED`, or `FAILED` on an error. `PENDING` means a run is scheduled and the worker has not picked it up yet. The authorize endpoint accepts that state, but I never managed to observe it: five starts, polled hard straight after the `202`, showed `RUNNING` every time.
 
 ### Demo 1: chaining
@@ -158,6 +160,8 @@ The demos are scripted as [DemoTime](https://demotime.show) acts in [`.demo/`](.
 Two things to know before you rely on them.
 
 **DemoTime does not send the requests.** Each act opens the right `.http` file and highlights the request, and you click REST Client's Send Request link above it. A scene whose title starts with SEND is waiting for you.
+
+**Three terminals, by name.** `00-setup` starts all of them: `aspire-run` holds the application, `aspire-logs` follows the engineering log and is the panel the acts reveal, and `aspire-cmd` is where demo 4's stop and start run. `aspire run` prints only a status table, not the application's log lines, which is why the follow terminal exists.
 
 **The acts have not been rehearsed.** They were written and checked without running DemoTime itself: every request in `http/` was sent against the live app, every `aspire` command in an act was run, and a script checked that each act parses, uses real DemoTime actions, avoids anything macOS-only, and that every highlight anchor occurs exactly once in the file it points at. What none of that proves is that the acts behave in the editor. [`docs/rehearsal.md`](docs/rehearsal.md) is the pass that would prove it.
 

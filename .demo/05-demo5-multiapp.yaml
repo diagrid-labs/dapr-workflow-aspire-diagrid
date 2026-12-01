@@ -10,7 +10,8 @@ scenes:
         path: MeridianJump/Engineering/Workflows/MultiAppJumpWorkflow.cs
       - action: highlight
         path: MeridianJump/Engineering/Workflows/MultiAppJumpWorkflow.cs
-        startPlaceholder: 'var navigation = new WorkflowTaskOptions(TargetAppId: "navigation");'
+        startPlaceholder: "// Same activity name as Engineering's own PlotCourseActivity"
+        endPlaceholder: "nameof(PlotCourseActivity), order, navigation"
         highlightWholeLine: true
 
   - title: The request
@@ -30,12 +31,10 @@ scenes:
           Click Send Request. If navigation is not Running this sits at RUNNING with no error and
           nothing says why, so check the dashboard before blaming the workflow.
 
-  - title: Engineering's console does not show the course being plotted
+  - title: The engineering log does not show the course being plotted
     moves:
       - action: focusTerminal
-        terminalId: aspire-run
-      - action: executeVSCodeCommand
-        command: workbench.action.terminal.toggleTerminal
+        terminalId: aspire-logs
 
   - title: SEND THE POLL - Ensign Varga plotted it, from Navigation
     moves:
@@ -43,5 +42,6 @@ scenes:
         path: http/demo5-multiapp.http
       - action: highlight
         path: http/demo5-multiapp.http
-        startPlaceholder: GET {{engineering}}/jumps/{{multiApp.response.body.instanceId}}
+        startPlaceholder: "# The proof is the officer's name"
+        endPlaceholder: GET {{engineering}}/jumps/{{multiApp.response.body.instanceId}}
         highlightWholeLine: true
