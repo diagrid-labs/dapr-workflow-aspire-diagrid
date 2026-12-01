@@ -1,4 +1,5 @@
-# The five demos, in stage order: 1, 4, 3, 2, 5.
+# The five demos. Demo 4 follows demo 1 because it sends the same request.
+# Each demo's instructions are in docs/.
 # Works with the VS Code REST Client extension. Run the AppHost first (see README.md).
 # Each start request is named, so the GET after it picks up the instanceId by itself.
 
