@@ -1,0 +1,24 @@
+# The Dapr OSS side of the USE_DIAGRID switch. daprd is started with --resources-path pointing at this
+# directory, and that REPLACES ~/.dapr/components rather than adding to it, so this file is the only
+# component the sidecar loads and has to be complete on its own.
+#
+# Redis, not state.in-memory: demo 4 kills the engineering app mid-run and restarts it, and the workflow
+# has to pick up where it stopped. An in-memory store dies with the sidecar and takes the run history
+# with it. Redis is already on the machine — `dapr init` leaves the dapr_redis container running on 6379.
+#
+# actorStateStore is what makes this store usable by Dapr Workflow at all: workflows are built on actors,
+# and daprd will not place them without a state store that carries the flag.
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: statestore
+spec:
+  type: state.redis
+  version: v1
+  metadata:
+    - name: redisHost
+      value: localhost:6379
+    - name: redisPassword
+      value: ""
+    - name: actorStateStore
+      value: "true"
