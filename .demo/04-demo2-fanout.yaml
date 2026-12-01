@@ -45,3 +45,8 @@ scenes:
         startPlaceholder: "### Poll it. One verdict, folded back from four reports."
         endPlaceholder: GET {{engineering}}/jumps/{{checks.response.body.instanceId}}
         highlightWholeLine: true
+
+  - title: Four checks at once, in the Diagrid console
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/PreJumpChecksWorkflow

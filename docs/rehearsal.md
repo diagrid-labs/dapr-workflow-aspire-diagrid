@@ -54,6 +54,14 @@ Afterwards the console should hold the course plotted once and the warp core cha
 
 Worth knowing rather than rehearsing: if `navigation` is stopped, this demo sits at `RUNNING` with `error: null` and nothing says why. Start `navigation` and the same run finishes on its own about 20 seconds later, so a stall mid-demo is recoverable without starting over.
 
+### The console scene at the end of every act
+
+Each demo act now finishes on a Diagrid console page, and demo 1 opens with the apps page. The way this fails in front of an audience is a login screen, so the first thing to confirm is that logging in during `00-setup` carries through to all of them.
+
+Then check the content. Each page should list runs for its workflow, including the one you just drove. Demo 5 closes on the workflow list opened with `?window=all`, which should hold every name the demos ran. An empty page means the console had not caught up when you looked; note how long it took, because that wait happens on camera.
+
+Do not expect the officer's name here. Activity inputs and outputs are withheld at the organization's data-sharing level. If the console does show them, the sharing level was raised and `docs/demo-5-multi-app.md` is out of date.
+
 ## When you are done
 
 Write down anything that did not behave, per act. An act that needs a different anchor or an extra scene is a small change; an act that cannot work the way it is written is worth knowing about well before 9 December.

@@ -53,3 +53,8 @@ scenes:
         startPlaceholder: "# Poll this after the restart"
         endPlaceholder: GET {{engineering}}/jumps/{{crashJump.response.body.instanceId}}
         highlightWholeLine: true
+
+  - title: The same run, crash and resume, in the Diagrid console
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/JumpWorkflow

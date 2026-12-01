@@ -59,3 +59,8 @@ scenes:
         startPlaceholder: "### Poll the run."
         endPlaceholder: GET {{engineering}}/jumps/{{authorizedJump.response.body.instanceId}}
         highlightWholeLine: true
+
+  - title: The wait for the captain, in the Diagrid console
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/AuthorizedJumpWorkflow

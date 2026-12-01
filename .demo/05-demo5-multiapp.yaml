@@ -45,3 +45,14 @@ scenes:
         startPlaceholder: "# The proof is the officer's name"
         endPlaceholder: GET {{engineering}}/jumps/{{multiApp.response.body.instanceId}}
         highlightWholeLine: true
+
+  - title: The cross-app run in the Diagrid console
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/MultiAppJumpWorkflow
+
+
+  - title: Every workflow of the five demos, in one list
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/workflows/names?window=all

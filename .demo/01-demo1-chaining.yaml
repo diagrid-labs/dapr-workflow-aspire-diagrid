@@ -1,43 +1,38 @@
 title: 01 - Demo 1, chaining
-version: 3
 description: Four activities, one after the other. The output of each is the input of the next.
+version: 3
 scenes:
+  - title: Two apps in one project, on the managed side
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/apps
+
   - title: The workflow is a chain of four activities
     moves:
       - action: open
         path: MeridianJump/Engineering/Workflows/JumpWorkflow.cs
-      - action: highlight
-        path: MeridianJump/Engineering/Workflows/JumpWorkflow.cs
-        startPlaceholder: nameof(PlotCourseActivity), order
-        endPlaceholder: nameof(EngageJumpActivity), sensors
-        highlightWholeLine: true
-
   - title: The request that starts it
     moves:
       - action: open
         path: http/demo1-chaining.http
-      - action: highlight
-        path: http/demo1-chaining.http
-        startPlaceholder: "# @name jump"
-        endPlaceholder: '{ "destination": "Vesper Reach", "stardate": "4821.3" }'
-        highlightWholeLine: true
-
   - title: SEND IT - click Send Request above the POST
     moves:
       - action: showInfoMessage
         message: Click the Send Request link above the POST. DemoTime does not send it for you.
-
   - title: Watch the activities run
     moves:
       - action: focusTerminal
         terminalId: aspire-logs
-
   - title: SEND THE POLL - RUNNING, then COMPLETED with the output
     moves:
       - action: open
         path: http/demo1-chaining.http
       - action: highlight
         path: http/demo1-chaining.http
-        startPlaceholder: "# Run this a few times while the jump is going"
+        startPlaceholder: '# Run this a few times while the jump is going'
         endPlaceholder: GET {{engineering}}/jumps/{{jump.response.body.instanceId}}
         highlightWholeLine: true
+  - title: The runs in the Diagrid console
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/JumpWorkflow

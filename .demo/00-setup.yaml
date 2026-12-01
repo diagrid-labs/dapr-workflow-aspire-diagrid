@@ -52,3 +52,12 @@ scenes:
           printed in the aspire-run terminal, which carries the token, and the deep link demo 4 uses
           will work afterwards. Then confirm engineering AND navigation both show Running. A stopped
           navigation makes demo 5 look broken: it sits at RUNNING with no error and nothing says why.
+
+  - title: Log in to the Diagrid console
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/apps
+      - action: showInfoMessage
+        message: >-
+          Every demo act ends on a console page. Log in now, in the same browser window the stream
+          will use, so no demo lands on a login screen in front of the audience.

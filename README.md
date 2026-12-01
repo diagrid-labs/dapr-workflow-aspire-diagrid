@@ -163,6 +163,8 @@ Two things to know before you rely on them.
 
 **Three terminals, by name.** `00-setup` starts all of them: `aspire-run` holds the application, `aspire-logs` follows the engineering log and is the panel the acts reveal, and `aspire-cmd` is where demo 4's stop and start run. `aspire run` prints only a status table, not the application's log lines, which is why the follow terminal exists.
 
+**Every demo ends in the Diagrid console.** The last scene of each act opens that demo's workflow in the console, so the run you just drove from the terminal is also visible on the managed side: `JumpWorkflow` for demos 1 and 4, `AuthorizedJumpWorkflow` for demo 3, `PreJumpChecksWorkflow` for demo 2 and `MultiAppJumpWorkflow` for demo 5. Demo 1 opens the apps page first, and demo 5 closes on the list of every workflow name. These are live pages, which is why `00-setup` opens the console at the end for you to log in before the stream. One thing they will not show: activity inputs and outputs are withheld at the organization's data-sharing level, so demo 5's proof, the officer's name, stays in the `navigation` log and the `course` field.
+
 **The acts have not been rehearsed.** They were written and checked without running DemoTime itself: every request in `http/` was sent against the live app, every `aspire` command in an act was run, and a script checked that each act parses, uses real DemoTime actions, avoids anything macOS-only, and that every highlight anchor occurs exactly once in the file it points at. What none of that proves is that the acts behave in the editor. [`docs/rehearsal.md`](docs/rehearsal.md) is the pass that would prove it.
 
 ## Run of show
