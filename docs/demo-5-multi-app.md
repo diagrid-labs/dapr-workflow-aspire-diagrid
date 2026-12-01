@@ -10,7 +10,7 @@ Run by hand on Windows with Aspire 17 and the `meridian-jump` Diagrid project. T
 
 Both apps define a type called `PlotCourseActivity`. Dapr routes activities by name, so the target app decides which one runs. That also means a completed run on its own proves nothing: if the target were ignored, `engineering` would run its own version and the workflow would still finish.
 
-## Before you go on stage
+## Before you start
 
 1. `cd MeridianJump/AppHost` and run `aspire run`.
 2. On the Resources page check that both `engineering` (port 5301) and `navigation` (port 5302) show `Running`. Check `navigation` in particular, see "If the demo looks hung" below.
@@ -44,7 +44,7 @@ Open the `meridian-jump` project and the run of `MultiAppJumpWorkflow` under the
 
 - The project lists two apps, `engineering` and `navigation`, both `ready`. These are the two identities.
 - The run belongs to `engineering` only. There is no separate run under `navigation`, and no child-workflow link, because the activity is one step of the same run.
-- The run's history and graph show one node per activity. `PlotCourseActivity` carries the metadata `app_id: navigation`, on both its scheduled and completed events. The other three activities (`ChargeWarpCoreActivity`, `AlignSensorArrayActivity`, `EngageJumpActivity`) carry no `app_id`, meaning they ran in the app that owns the run. That `app_id: navigation` field was found through the Diagrid tools, not seen in the web UI, and it is a weak signal. **The proof is the officer's name**, in the `navigation` console and in the `course` field of the API output. Treat the Diagrid console as supporting colour at best.
+- The run's history and graph show one node per activity. `PlotCourseActivity` carries the metadata `app_id: navigation`, on both its scheduled and completed events. The other three activities (`ChargeWarpCoreActivity`, `AlignSensorArrayActivity`, `EngageJumpActivity`) carry no `app_id`, meaning they ran in the app that owns the run. That `app_id: navigation` field was found through the Diagrid tools, not seen in the web UI, and it is a weak signal. **The proof is the officer's name**, in the `navigation` console and in the `course` field of the API output. Treat the Diagrid console as a hint at best.
 - The graph is a plain straight line of four nodes with nothing drawn per app. The activity inputs and outputs showed as withheld (the organisation's data-sharing level is metadata), so the officer's name is not visible there. Use the `navigation` console for the name.
 
 ## Telling a hang from a failure
@@ -54,11 +54,11 @@ If the jump has not finished after a normal run's 15 seconds or so, check two th
 1. The `navigation` row on the Resources page shows anything other than `Running` (it shows `Finished` after a stop).
 2. The `engineering` console is silent right after the "Multi-app jump ... ordered" line.
 
-Both together means navigation is down and the run is waiting, not broken. A real failure is expected to show `FAILED` and an error in the poll; that half was not observed in this task.
+Both together means navigation is down and the run is waiting, not broken. A real failure is expected to show `FAILED` and an error in the poll; that was not observed.
 
 ## If the demo looks hung: `navigation` is not running
 
-If `navigation` is down when the workflow schedules its activity, nothing fails and the workflow stays in `RUNNING`. Dapr is expected to be retrying the activity; I only observed the `RUNNING` status, not the retries. No error appeared in the `engineering` console, in the poll output or in the Diagrid run view (see below). From the audience's seat this looks identical to a bug.
+If `navigation` is down when the workflow schedules its activity, nothing fails and the workflow stays in `RUNNING`. Dapr is expected to be retrying the activity; I only observed the `RUNNING` status, not the retries. No error appeared in the `engineering` console, in the poll output or in the Diagrid run view (see below). It looks just like a bug.
 
 What it looked like (run `625bce1c-315d-4d57-80f5-b6e51a14c4c1`, `navigation` stopped with `aspire resource navigation stop`):
 
@@ -74,6 +74,6 @@ Recovery: start `navigation` (`aspire resource navigation start`, or the play bu
 
 So if the jump sits in `RUNNING` with the `engineering` console silent right after the "ordered" line, look at the `navigation` row first.
 
-## Yellow text on startup
+## Warnings on startup
 
-Both apps print `warn: Dapr.Workflow.Worker.WorkflowsFactory ... '<name>' is already registered` for every workflow and activity they register. Pre-existing: it was reproduced on `engineering` at the commit before demo 5. The cause was not found and was not investigated further, and nothing was changed. Do not scroll the startup logs on screen.
+Both apps print `warn: Dapr.Workflow.Worker.WorkflowsFactory ... '<name>' is already registered` for every workflow and activity they register. Pre-existing: it was reproduced on `engineering` at the commit before demo 5. The cause was not found, and the warnings don't affect the demo.
