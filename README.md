@@ -18,7 +18,7 @@ Five demos, four workflows: demo 4 reuses demo 1's workflow. On stage the order 
 
 ```mermaid
 flowchart LR
-    You[curl or demos.http] -->|HTTP| Eng[engineering :5301]
+    You[REST Client or curl] -->|HTTP| Eng[engineering :5301]
     AppHost[Aspire AppHost] -. starts .-> Eng
     AppHost -. starts .-> Nav[navigation :5302]
     Eng <-->|workflow state| Diagrid[(Diagrid project meridian-jump)]
@@ -79,7 +79,7 @@ What I did not re-check on 2.0.0: the Diagrid console, a first run in an organiz
 
 ## The demos
 
-Every request is in [`demos.http`](demos.http), in stage order. It works with the VS Code REST Client extension. The sections below show the `curl` equivalent. They are written for bash. On Windows PowerShell, use `curl.exe` instead of `curl`.
+Every request is in [`http/`](http), one file per demo, plus [`http/demo3-refusal.http`](http/demo3-refusal.http) for demo 3's refusal path. They work with the VS Code REST Client extension, which [`.vscode/extensions.json`](.vscode/extensions.json) recommends on a fresh clone. The sections below show the `curl` equivalent. They are written for bash. On Windows PowerShell, use `curl.exe` instead of `curl`.
 
 All demos take the same body:
 
@@ -142,9 +142,36 @@ The workflow runs in `engineering`, but its first activity runs in `navigation`.
 
 If `navigation` is not running, no failure showed up. Dapr is expected to be retrying the activity, but I only observed the `RUNNING` status, not the retries. The run stayed `RUNNING` and no error appeared in the `engineering` console, the poll output or the Diagrid run view. If a demo 5 run looks hung, check the `navigation` row on the Resources page first. Starting `navigation` lets the same run finish. The evidence is in [`docs/demo-5-multi-app.md`](docs/demo-5-multi-app.md).
 
+## Driving the demos with DemoTime
+
+The demos are scripted as [DemoTime](https://demotime.show) acts in [`.demo/`](.demo), one per demo, so the live run is a list of steps rather than a set of things to remember. Open the repo in VS Code, accept the two recommended extensions, then run `00-setup` first and the demo acts in stage order.
+
+| Act | Demo |
+| --- | --- |
+| [`00-setup.yaml`](.demo/00-setup.yaml) | Starts the app and opens the dashboard. Run it before the stream. |
+| [`01-demo1-chaining.yaml`](.demo/01-demo1-chaining.yaml) | Demo 1, chaining |
+| [`02-demo4-crash.yaml`](.demo/02-demo4-crash.yaml) | Demo 4, crash and recover |
+| [`03-demo3-human.yaml`](.demo/03-demo3-human.yaml) | Demo 3, human in the loop |
+| [`04-demo2-fanout.yaml`](.demo/04-demo2-fanout.yaml) | Demo 2, fan-out |
+| [`05-demo5-multiapp.yaml`](.demo/05-demo5-multiapp.yaml) | Demo 5, multi-app |
+
+Two things to know before you rely on them.
+
+**DemoTime does not send the requests.** Each act opens the right `.http` file and highlights the request, and you click REST Client's Send Request link above it. A scene whose title starts with SEND is waiting for you.
+
+**The acts have not been rehearsed.** They were written and checked without running DemoTime itself: every request in `http/` was sent against the live app, every `aspire` command in an act was run, and a script checked that each act parses, uses real DemoTime actions, avoids anything macOS-only, and that every highlight anchor occurs exactly once in the file it points at. What none of that proves is that the acts behave in the editor. [`docs/rehearsal.md`](docs/rehearsal.md) is the pass that would prove it.
+
 ## Run of show
 
-This section is for the presenter. The order is chaining, crash and recover, human in the loop, fan-out, multi-app, which is demos 1, 4, 3, 2, 5. Start `aspire run` before the stream. Keep one browser tab on the dashboard Resources page and a terminal for `curl` or `demos.http`. For demo 4 there is one cue source, the one that was running in the verified run: `aspire logs engineering -t -f -n 1` in a second terminal, started before the POST. Watch that terminal for the warp core line, stop `engineering` from the Resources page, and open its Console logs page afterwards, where the lines from before the stop are still present. By the timestamps in [`docs/demo-4-crash-and-recover.md`](docs/demo-4-crash-and-recover.md), the gap between the cue line and the stop was about 3.5 seconds. I did not time acting on that cue live, so rehearse it before the stream. Watching the Console logs page in its own tab instead was not tried, so do not plan around it. On Windows PowerShell, use `curl.exe` instead of `curl`, or send the requests from `demos.http`. In PowerShell 5.1 `curl` is an alias that does not take these arguments. Check that `navigation` shows `Running`, because a stopped `navigation` makes demo 5 look broken.
+This section is for the presenter, and it is the fallback if DemoTime misbehaves on the day. Driving the demos from the acts is described above.
+
+The order is chaining, crash and recover, human in the loop, fan-out, multi-app, which is demos 1, 4, 3, 2, 5. Start `aspire run` before the stream. Keep one browser tab on the dashboard Resources page and a terminal for `curl`, or send the requests from the files in [`http/`](http).
+
+For demo 4, watch the dashboard Console logs page for `engineering` for the line `Commander Lindqvist brings the warp core up`, then stop the app. On one timed run the line appeared 2.4 seconds after the POST and the stop landed at 3.9 seconds, so there is roughly a second and a half between the cue and the stop. That run detected the cue by polling `aspire logs`, not by a person reading the dashboard, so treat the number as the earliest the line exists rather than when you will see it. Stopping before the line appears loses the proof.
+
+On Windows PowerShell, use `curl.exe` instead of `curl`, or send the requests from the `http/` files. In PowerShell 5.1 `curl` is an alias that does not take these arguments.
+
+Check that `navigation` shows `Running`, because a stopped `navigation` makes demo 5 look broken: the run sits at `RUNNING` with `error: null` and nothing says why. If that happens mid-demo, start `navigation` and the same run finishes on its own about 20 seconds later. You do not have to start the demo again.
 
 | Demo | Do | Say | Point at |
 |---|---|---|---|

@@ -26,7 +26,7 @@ All three completed. Times in this document are UTC, as the logs print them. Loc
    ```
 
    This is the cue you act on, and it is what was running in the verified run. Start it before step 1 of the procedure, or the lines from before the jump are lost.
-5. Have the jump command ready in a third terminal, or in `demos.http`. The second one is busy following the logs.
+5. Have the jump command ready in a third terminal, or in [`../http/demo4-crash.http`](../http/demo4-crash.http). The second one is busy following the logs.
 6. Leave the dashboard on the Resources page. That is where you stop the app. You open the **Console logs** page for `engineering` (`/consolelogs/resource/engineering`) after the stop, which is what the verified run did, and it still holds the lines from before the stop for the audience to read.
 
 ## Not tried
