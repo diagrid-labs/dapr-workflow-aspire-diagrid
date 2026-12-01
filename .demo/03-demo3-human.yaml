@@ -1,0 +1,62 @@
+title: 03 - Demo 3, human in the loop
+version: 3
+description: >-
+  The jump waits for Captain Varn on an external event, with a durable two minute timeout.
+  The stream shows the approval path only.
+scenes:
+  - title: The workflow waits for an external event
+    moves:
+      - action: open
+        path: MeridianJump/Engineering/Workflows/AuthorizedJumpWorkflow.cs
+      - action: highlight
+        path: MeridianJump/Engineering/Workflows/AuthorizedJumpWorkflow.cs
+        startPlaceholder: WaitForExternalEventAsync
+        highlightWholeLine: true
+
+  - title: Start a jump that needs authorisation
+    moves:
+      - action: open
+        path: http/demo3-human.http
+      - action: highlight
+        path: http/demo3-human.http
+        startPlaceholder: "### Start the jump that waits for authorisation."
+        endPlaceholder: '{ "destination": "Vesper Reach", "stardate": "4821.3" }'
+        highlightWholeLine: true
+
+  - title: SEND IT - the jump will park and wait
+    moves:
+      - action: showInfoMessage
+        message: Click Send Request above the POST. The workflow parks until the captain answers.
+
+  - title: It is waiting, not stuck
+    moves:
+      - action: focusTerminal
+        terminalId: aspire-run
+      - action: executeVSCodeCommand
+        command: workbench.action.terminal.toggleTerminal
+
+  - title: SEND THE POLL - it shows RUNNING
+    moves:
+      - action: open
+        path: http/demo3-human.http
+      - action: highlight
+        path: http/demo3-human.http
+        startPlaceholder: "### Poll the run."
+        endPlaceholder: GET {{engineering}}/jumps/{{authorizedJump.response.body.instanceId}}
+        highlightWholeLine: true
+
+  - title: SEND THE AUTHORIZE - the captain says yes
+    moves:
+      - action: highlight
+        path: http/demo3-human.http
+        startPlaceholder: "### The captain says yes."
+        endPlaceholder: POST {{engineering}}/jumps/{{authorizedJump.response.body.instanceId}}/authorize
+        highlightWholeLine: true
+
+  - title: SEND THE POLL AGAIN - Approved, by name
+    moves:
+      - action: highlight
+        path: http/demo3-human.http
+        startPlaceholder: "### Poll the run."
+        endPlaceholder: GET {{engineering}}/jumps/{{authorizedJump.response.body.instanceId}}
+        highlightWholeLine: true

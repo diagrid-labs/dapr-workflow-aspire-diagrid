@@ -1,6 +1,8 @@
 # Demo 3: human in the loop. The jump waits for the captain.
 # It is set to time out after 2 minutes. The abort branch was checked with the timer shortened to
 # 20 seconds, not by waiting out the full 2 minutes.
+#
+# The refusal path lives in demo3-refusal.http. No DemoTime scene drives it.
 
 @engineering = http://localhost:5301
 
@@ -11,33 +13,8 @@ Content-Type: application/json
 
 { "destination": "Vesper Reach", "stardate": "4821.3" }
 
-###
-# While waiting this shows RUNNING.
+### Poll the run. Before the authorize it shows RUNNING. After it, COMPLETED with outcome "Approved".
 GET {{engineering}}/jumps/{{authorizedJump.response.body.instanceId}}
 
-###
-# The captain says yes. Send it after the start above and before the 2 minutes are up.
+### The captain says yes. Send it before the 2 minutes are up.
 POST {{engineering}}/jumps/{{authorizedJump.response.body.instanceId}}/authorize
-
-###
-# After the authorization the status moves to COMPLETED with outcome "Approved".
-GET {{engineering}}/jumps/{{authorizedJump.response.body.instanceId}}
-
-# ---------------------------------------------------------------------------
-# The refusal path. No DemoTime scene drives these: the stream shows the
-# approval only. They are here for anyone running the demos from the repo.
-# Showing a refusal needs a second authorized jump, started from scratch.
-# ---------------------------------------------------------------------------
-
-###
-# @name refusedJump
-POST {{engineering}}/jumps/authorized
-Content-Type: application/json
-
-{ "destination": "Vesper Reach", "stardate": "4821.3" }
-
-###
-POST {{engineering}}/jumps/{{refusedJump.response.body.instanceId}}/authorize?approved=false
-
-###
-GET {{engineering}}/jumps/{{refusedJump.response.body.instanceId}}
