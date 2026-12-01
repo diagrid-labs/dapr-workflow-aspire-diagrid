@@ -120,6 +120,24 @@ public class AppHostShapeTests
         Assert.Contains($"TargetAppId: \"{DemoWiring.NavigationAppId}\"", workflow, StringComparison.Ordinal);
     }
 
+    // The sidecar's app port is resolved from the endpoint this names. The toolkit falls back to an endpoint
+    // called "http", which neither project has, and then starts daprd with no --app-port at all, so an unset
+    // AppEndpoint fails silently. Asserted against the endpoint the project really carries, not against a
+    // literal, so renaming the endpoint in one place and not the other fails here too.
+    // Mutation: drop AppEndpoint from DaprSidecarOptions, or rename the "api" endpoint.
+    [Fact]
+    public void The_sidecar_app_endpoint_names_an_endpoint_the_project_has()
+    {
+        var (_, engineering, navigation) = Build(false);
+
+        foreach (var project in new[] { engineering, navigation })
+        {
+            var appEndpoint = SidecarOptions(project).AppEndpoint;
+            Assert.Equal("api", appEndpoint);
+            Assert.Contains(project.Resource.Annotations.OfType<EndpointAnnotation>(), e => e.Name == appEndpoint);
+        }
+    }
+
     // --resources-path replaces ~/.dapr/components rather than adding to it, so this file is the only component
     // the sidecar loads and it has to be complete on its own. Mutation: drop actorStateStore, rename the
     // component, or point ResourcesPaths somewhere else.
@@ -136,7 +154,10 @@ public class AppHostShapeTests
 
             var yaml = File.ReadAllText(yamlPath);
             Assert.Equal(DemoWiring.StateStoreName, ComponentNameIn(yamlPath));
-            Assert.Contains("type: state.", yaml, StringComparison.Ordinal);
+            // state.redis, not state.in-memory: demo 4 restarts the app and the run has to survive it. An
+            // in-memory store takes actorStateStore: "true" just as happily, so the flag below does not
+            // pin this and the type has to be asserted outright.
+            Assert.Contains("type: state.redis", yaml, StringComparison.Ordinal);
             Assert.Matches(@"(?m)^\s*-\s*name:\s*actorStateStore\s*\r?\n\s*value:\s*""true""\s*$", yaml);
         }
     }

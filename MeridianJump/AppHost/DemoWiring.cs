@@ -71,14 +71,20 @@ public static class DemoWiring
         => !bool.TryParse(builder.Configuration["USE_DIAGRID"], out var useDiagrid) || useDiagrid;
 
     /// <remarks>
-    ///     No scheduler or placement address: CommunityToolkit.Aspire.Hosting.Dapr passes
-    ///     <c>--scheduler-host-address localhost:6060</c> and <c>--placement-host-address localhost:6050</c>
-    ///     itself, which is where <c>dapr init</c> puts them.
+    ///     No scheduler or placement address. <c>DaprSidecarOptions</c> has no defaults for either, and the
+    ///     toolkit emits those flags only when the options set them — but the daprd process still ends up with
+    ///     <c>--scheduler-host-address localhost:6060</c> and <c>--placement-host-address localhost:6050</c>,
+    ///     because the toolkit shells into the dapr CLI and the CLI supplies them. They are the addresses
+    ///     <c>dapr init</c> stands up, so setting them here would only repeat what is already right.
     ///     <para>
-    ///         AppEndpoint names the endpoint the sidecar calls back on. Without it the toolkit looks for an
-    ///         endpoint called "http", finds none here, and starts daprd with no --app-port at all, which
-    ///         breaks the sidecar-to-app direction demo 5 needs. Naming the endpoint rather than pinning
-    ///         AppPort keeps the port resolved from the model, so a run with reassigned ports still agrees.
+    ///         AppEndpoint names the endpoint the sidecar calls back on, and is what puts <c>--app-port</c> on
+    ///         the daprd command line. Without it the toolkit looks for an endpoint called "http", finds none
+    ///         here — this AppHost names its endpoints "api" — and starts daprd with no <c>--app-port</c> at
+    ///         all. The run that proved this demo works on open source Dapr had the flag, via a pinned
+    ///         <c>AppPort</c>; naming the endpoint restores the same flag without pinning a number, so a run
+    ///         whose ports are reassigned still agrees. Which calls actually need the app channel is a
+    ///         separate question and is not settled here: a workflow worker reaches its sidecar over its own
+    ///         gRPC stream rather than being called back on this port.
     ///     </para>
     /// </remarks>
     private static DaprSidecarOptions DaprSidecar(string appId, string resourcesPath) => new()
