@@ -16,7 +16,7 @@ The story is a starship called Meridian. A jump to a new destination is a workfl
 
 ```mermaid
 flowchart LR
-    You[curl or demos.http] -->|HTTP| Eng[engineering :5301]
+    You[curl or http files] -->|HTTP| Eng[engineering :5301]
     AppHost[Aspire AppHost] -. starts .-> Eng
     AppHost -. starts .-> Nav[navigation :5302]
     Eng <-->|workflow state| Diagrid[(Diagrid project meridian-jump)]
@@ -63,7 +63,7 @@ On startup, the AppHost uses the Diagrid CLI to create the `meridian-jump` proje
 
 Each demo's page in the table above has its requests and what to look for. You can send the requests in two ways:
 
-- Open [`demos.http`](demos.http) in VS Code with the [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) extension. It has every request, and each poll picks up the `instanceId` from the request before it.
+- Open that demo's file in [`http/`](http) in VS Code with the [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) extension. There is one file per demo, plus [`http/demo3-refusal.http`](http/demo3-refusal.http) for demo 3's refusal path, and each poll picks up the `instanceId` from the request before it. [`.vscode/extensions.json`](.vscode/extensions.json) recommends the extension on a fresh clone.
 - Use the `curl` commands on the demo pages. They're written for bash. In Windows PowerShell, type `curl.exe` instead of `curl`.
 
 Every demo takes the same request body:
@@ -80,6 +80,27 @@ Each start request returns `202` with an `instanceId`. To check on a run, call `
 | `RUNNING` | The run is in progress, or waiting. |
 | `COMPLETED` | The run has finished, and `output` holds the result. |
 | `FAILED` | The run stopped with an error. |
+
+## Driving the demos with DemoTime
+
+The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo/`](.demo), one per demo, so a live run is a list of steps rather than a set of things to remember. Open the repo in VS Code, accept the two recommended extensions, then run `00-setup` first and the demo acts in the order they are numbered, which is demos 1, 4, 3, 2, 5.
+
+| Act | Demo |
+| --- | --- |
+| [`00-setup.yaml`](.demo/00-setup.yaml) | Starts the app and the log follow, and opens both logins. Run it before you present. |
+| [`01-demo1-chaining.yaml`](.demo/01-demo1-chaining.yaml) | Demo 1, chaining |
+| [`02-demo4-crash.yaml`](.demo/02-demo4-crash.yaml) | Demo 4, crash and recover |
+| [`03-demo3-human.yaml`](.demo/03-demo3-human.yaml) | Demo 3, human in the loop |
+| [`04-demo2-fanout.yaml`](.demo/04-demo2-fanout.yaml) | Demo 2, fan-out |
+| [`05-demo5-multiapp.yaml`](.demo/05-demo5-multiapp.yaml) | Demo 5, multi-app |
+
+**DemoTime does not send the requests.** Each act opens the right file in [`http/`](http) and highlights the request, and you click REST Client's Send Request link above it. A scene whose title starts with SEND is waiting for you.
+
+**Three terminals, by name.** `00-setup` starts all of them: `aspire-run` holds the application, `aspire-logs` follows the engineering log and is the panel the acts reveal, and `aspire-cmd` is where demo 4's stop and start run. `aspire run` prints only a status table, not the application's log lines, which is why the follow terminal exists.
+
+**Every demo ends in the Diagrid console.** The last scene of each act opens that demo's workflow in the console, so the run you just drove is also visible on the managed side. Demo 1 opens on the apps page and demo 5 closes on the list of workflow names. These are live pages, which is why `00-setup` opens the console at the end for you to log in first. One thing they will not show: activity inputs and outputs are withheld at the organization's data-sharing level, so demo 5's proof, the officer's name, stays in the `navigation` log and the `course` field.
+
+**The acts have not been rehearsed.** They were written and checked without running DemoTime itself: every request in `http/` was sent against the live app, every `aspire` command in an act was run, and [`scripts/validate-acts.py`](scripts/validate-acts.py) checked that each act parses, uses real DemoTime actions, avoids anything macOS-only, and that every highlight anchor occurs exactly once in the file it points at. What none of that proves is that the acts behave in the editor. [`docs/rehearsal.md`](docs/rehearsal.md) is the pass that would prove it.
 
 ## Good to know
 

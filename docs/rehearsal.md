@@ -1,0 +1,67 @@
+# Rehearsing the DemoTime acts
+
+The acts in [`.demo/`](../.demo) have never been run. They were written and checked without opening DemoTime, because the checks were automated and DemoTime is driven through the VS Code editor. This is the pass that finds out whether they work.
+
+Do it on Windows first, then on the Mac.
+
+## What was already checked, so you can skip it
+
+- Every request in [`http/`](../http) was sent against the live app and returned what the README says.
+- Every `aspire` command an act runs was run by hand, including demo 4's stop and start.
+- A script checked that each act parses, that every action it uses is a real DemoTime action, that no action is macOS only, that no command uses a shell-specific tool, that every file an act points at exists, and that every highlight anchor occurs exactly once in the file it points at.
+
+None of that proves DemoTime behaves. That is what is left.
+
+## Before you start
+
+1. Open the repo in VS Code and accept both recommended extensions, or install `eliostruyf.vscode-demo-time` and `humao.rest-client` by hand.
+2. Check the Diagrid CLI is logged in: `diagrid login`.
+
+## The pass
+
+Run `00-setup` first, then the five demo acts in the order they are numbered.
+
+For each act, the question is the same: does every scene do what its title says? Specifically:
+
+- Does the file open?
+- Does the highlight land on the request named in the scene title, and not on a neighbouring one?
+- When a scene reveals the terminal, does it focus the one running the app rather than opening an empty one?
+- Does the demo produce the output the README's section for it describes?
+
+### `00-setup`
+
+The act creates three terminals: `aspire-run` for the application, `aspire-logs` for the engineering log follow, and `aspire-cmd` for demo 4's stop and start. Check all three appear and are named.
+
+`aspire-logs` is the one the demos reveal. It runs `aspire logs engineering -t -f`. Confirm it streams activity lines once a demo is running, because `aspire run` itself prints only a status table and no application logs. That command form is the one `demo-4-crash-and-recover.md` records from an earlier verified run; the follow was not re-run while these acts were written.
+
+If a later act opens a new empty terminal instead of focusing the running one, a terminal name is the reason.
+
+It then opens the dashboard at `http://localhost:15301`. Two things can go wrong. The port was the same across four runs on the machine the acts were written on but was never checked anywhere else, so if nothing opens, use the URL `aspire run` printed and say so, because the act hardcodes it. And the dashboard asks for a browser token the first time: the printed URL carries it, a bare `http://localhost:15301` does not. Log in once here, or demo 4's deep link to the console page lands on a login screen in front of the audience.
+
+Do not go on until `engineering` and `navigation` both show `Running`.
+
+### `02-demo4-crash`
+
+This is the act to rehearse properly, and the only one with a timing problem.
+
+The act opens the dashboard Console logs page before the jump starts and leaves it open through the stop. That is deliberate, and it is the variant [`demo-4-crash-and-recover.md`](demo-4-crash-and-recover.md) lists under "Not tried": the verified run opened that page after the stop instead. Watching it live is what has not been done.
+
+Send the POST, watch the console for `Commander Lindqvist brings the warp core up`, then advance the act so it runs the stop. On a timed run the line existed 2.4 seconds after the POST and the stop landed at 3.9 seconds. That run found the line by polling `aspire logs`, not by a person reading the dashboard, so the page may show it later than that.
+
+Afterwards the console should hold the course plotted once and the warp core charged twice, in one scrollback. That is the whole demo. If the page clears on the restart, or the line arrives too late to act on, say so: the fallback is to run `aspire logs engineering -t -f -n 1` in a third terminal as your cue, started before the POST, with the dashboard still being what the audience sees.
+
+### `05-demo5-multiapp`
+
+Worth knowing rather than rehearsing: if `navigation` is stopped, this demo sits at `RUNNING` with `error: null` and nothing says why. Start `navigation` and the same run finishes on its own about 20 seconds later, so a stall mid-demo is recoverable without starting over.
+
+### The console scene at the end of every act
+
+Each demo act now finishes on a Diagrid console page, and demo 1 opens with the apps page. The way this fails in front of an audience is a login screen, so the first thing to confirm is that logging in during `00-setup` carries through to all of them.
+
+Then check the content. Each page should list runs for its workflow, including the one you just drove. Demo 5 closes on the workflow list opened with `?window=all`, which should hold every name the demos ran. An empty page means the console had not caught up when you looked; note how long it took, because that wait happens on camera.
+
+Do not expect the officer's name here. Activity inputs and outputs are withheld at the organization's data-sharing level. If the console does show them, the sharing level was raised and `docs/demo-5-multi-app.md` is out of date.
+
+## When you are done
+
+Write down anything that did not behave, per act. An act that needs a different anchor or an extra scene is a small change; an act that cannot work the way it is written is worth knowing about well before 9 December.

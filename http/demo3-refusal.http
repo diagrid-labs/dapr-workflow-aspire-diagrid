@@ -1,0 +1,18 @@
+# Demo 3, the refusal path. No DemoTime scene drives this: the stream shows the approval only.
+# It is here for anyone running the demos from the repo. It needs its own jump, started below,
+# because a jump that has already been approved cannot then be refused.
+
+@engineering = http://localhost:5301
+
+### Start a second jump that waits for authorisation.
+# @name refusedJump
+POST {{engineering}}/jumps/authorized
+Content-Type: application/json
+
+{ "destination": "Vesper Reach", "stardate": "4821.3" }
+
+### The captain says no.
+POST {{engineering}}/jumps/{{refusedJump.response.body.instanceId}}/authorize?approved=false
+
+### COMPLETED with outcome "Refused".
+GET {{engineering}}/jumps/{{refusedJump.response.body.instanceId}}

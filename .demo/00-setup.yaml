@@ -1,0 +1,63 @@
+title: 00 - Setup
+version: 3
+description: Run this before the stream. It starts the application, the log follow and the dashboard.
+scenes:
+  - title: Presentation view
+    moves:
+      - action: setPresentationView
+
+  - title: Start the application
+    moves:
+      - action: executeTerminalCommand
+        command: cd MeridianJump/AppHost
+        terminalId: aspire-run
+        autoExecute: true
+        insertTypingMode: character-by-character
+        insertTypingSpeed: 50
+      - action: executeTerminalCommand
+        command: aspire run
+        terminalId: aspire-run
+        autoExecute: true
+        insertTypingMode: character-by-character
+        insertTypingSpeed: 75
+
+  - title: Follow the engineering log
+    moves:
+      - action: waitForTimeout
+        timeout: 15000
+      - action: executeTerminalCommand
+        command: aspire logs engineering -t -f
+        terminalId: aspire-logs
+        autoExecute: true
+        insertTypingMode: instant
+
+  - title: Warm the command terminal
+    moves:
+      - action: executeTerminalCommand
+        command: aspire --version
+        terminalId: aspire-cmd
+        autoExecute: true
+        insertTypingMode: instant
+
+  - title: Open the dashboard
+    moves:
+      - action: openWebsite
+        url: http://localhost:15301
+
+  - title: Log in to the dashboard, then check BOTH apps show Running
+    moves:
+      - action: showInfoMessage
+        message: >-
+          The dashboard asks for a browser token the first time. Open the login link that aspire run
+          printed in the aspire-run terminal, which carries the token, and the deep link demo 4 uses
+          will work afterwards. Then confirm engineering AND navigation both show Running. A stopped
+          navigation makes demo 5 look broken: it sits at RUNNING with no error and nothing says why.
+
+  - title: Log in to the Diagrid console
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/apps
+      - action: showInfoMessage
+        message: >-
+          Every demo act ends on a console page. Log in now, in the same browser window the stream
+          will use, so no demo lands on a login screen in front of the audience.

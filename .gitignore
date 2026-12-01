@@ -18,7 +18,9 @@ bld/
 
 # Visual Studio / Rider / VS Code
 .vs/
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea/
 *.suo
 *.user

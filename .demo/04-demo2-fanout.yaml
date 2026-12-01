@@ -1,0 +1,52 @@
+title: 04 - Demo 2, fan-out and fan-in
+version: 3
+description: >-
+  Four subsystem checks run at once and fold back into one verdict. About 7 seconds,
+  against 16 if they ran one after the other.
+scenes:
+  - title: Start them all, then wait for all of them
+    moves:
+      - action: open
+        path: MeridianJump/Engineering/Workflows/PreJumpChecksWorkflow.cs
+      - action: highlight
+        path: MeridianJump/Engineering/Workflows/PreJumpChecksWorkflow.cs
+        startPlaceholder: .Select(s => context.CallActivityAsync<SubsystemReport>
+        endPlaceholder: var reports = await Task.WhenAll(checks);
+        highlightWholeLine: true
+
+  - title: The request
+    moves:
+      - action: open
+        path: http/demo2-fanout.http
+      - action: highlight
+        path: http/demo2-fanout.http
+        startPlaceholder: "### Start the pre-jump checks."
+        endPlaceholder: '{ "destination": "Vesper Reach", "stardate": "4821.3" }'
+        highlightWholeLine: true
+
+  - title: SEND IT - then watch four checks start together
+    moves:
+      - action: showInfoMessage
+        message: >-
+          Click Send Request, then advance. The four checks start at once, so the terminal shows
+          them interleaved rather than one after the other.
+
+  - title: Four at once
+    moves:
+      - action: focusTerminal
+        terminalId: aspire-logs
+
+  - title: SEND THE POLL - one verdict from four reports
+    moves:
+      - action: open
+        path: http/demo2-fanout.http
+      - action: highlight
+        path: http/demo2-fanout.http
+        startPlaceholder: "### Poll it. One verdict, folded back from four reports."
+        endPlaceholder: GET {{engineering}}/jumps/{{checks.response.body.instanceId}}
+        highlightWholeLine: true
+
+  - title: Four checks at once, in the Diagrid console
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/PreJumpChecksWorkflow

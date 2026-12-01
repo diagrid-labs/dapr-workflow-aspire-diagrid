@@ -1,0 +1,60 @@
+title: 02 - Demo 4, crash and recover
+version: 3
+description: >-
+  Stop the app mid-run and start it again. The workflow carries on from where it stopped.
+  The audience watches the dashboard Console logs page, because it keeps the lines from
+  before the stop. The proof is the course plotted once and the warp core charged twice.
+scenes:
+  - title: Open the engineering console in the dashboard
+    moves:
+      - action: openWebsite
+        url: http://localhost:15301/consolelogs/resource/engineering
+
+  - title: The request that starts the jump
+    moves:
+      - action: open
+        path: http/demo4-crash.http
+      - action: highlight
+        path: http/demo4-crash.http
+        startPlaceholder: "# @name crashJump"
+        endPlaceholder: '{ "destination": "Vesper Reach", "stardate": "4821.3" }'
+        highlightWholeLine: true
+
+  - title: SEND IT - then watch the console for the warp core line
+    moves:
+      - action: showInfoMessage
+        message: >-
+          Click Send Request above the POST, then switch to the dashboard console. Advance to the
+          next scene once you see "Commander Lindqvist brings the warp core up". Stopping before
+          that line appears loses the proof.
+
+  - title: Kill the app mid-run
+    moves:
+      - action: executeTerminalCommand
+        command: aspire resource engineering stop
+        terminalId: aspire-cmd
+        autoExecute: true
+        insertTypingMode: instant
+
+  - title: Start it again
+    moves:
+      - action: executeTerminalCommand
+        command: aspire resource engineering start
+        terminalId: aspire-cmd
+        autoExecute: true
+        insertTypingMode: instant
+
+  - title: The same run finished, with no new request
+    moves:
+      - action: open
+        path: http/demo4-crash.http
+      - action: highlight
+        path: http/demo4-crash.http
+        startPlaceholder: "# Poll this after the restart"
+        endPlaceholder: GET {{engineering}}/jumps/{{crashJump.response.body.instanceId}}
+        highlightWholeLine: true
+
+  - title: The same run, crash and resume, in the Diagrid console
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/JumpWorkflow
