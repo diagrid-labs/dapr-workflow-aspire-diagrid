@@ -62,3 +62,6 @@ Thumbs.db
 
 # Shared CI scripts checked out by the reusable workflows
 .ci-shared/
+
+# The smoke command tees its run to e2e.log; anyone reproducing it leaves one here.
+*.log

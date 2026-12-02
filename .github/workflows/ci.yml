@@ -1,5 +1,6 @@
 # Calls the shared reusable workflows in diagrid-labs/.github (see ci/README.md there).
-# There is no smoke job: running the AppHost needs a Diagrid login, and CI must not need a secret.
+# The smoke job runs the demos end to end with USE_DIAGRID off, so the AppHost wires open source
+# Dapr sidecars and CI needs no Diagrid login and no secret.
 name: CI
 
 on:
@@ -22,8 +23,33 @@ jobs:
       test-projects: |
         MeridianJump/MeridianJump.Tests/MeridianJump.Tests.csproj
 
+  smoke:
+    uses: diagrid-labs/.github/.github/workflows/dapr-smoke.yml@v1
+    with:
+      # dapr-runtime-version and dapr-cli-version are left at the shared defaults, 1.19.2 and
+      # 1.19.1, which are the versions this repo targets.
+      # aspire-cli-version stays empty: Aspire.Hosting.Testing starts the AppHost in process, so
+      # nothing here calls the Aspire CLI.
+      aspire-cli-version: ""
+      # No --no-restore: this job runs on a fresh runner that has neither restored nor built.
+      #
+      # dotnet test exits 0 when every test skips itself, which is exactly what a DAPR_E2E_ENABLED
+      # that never reached the suite looks like. So the run is teed to a log and the Microsoft
+      # Testing Platform summary is read back: at least one test succeeded, and none were skipped.
+      # Both greps fail closed, so a summary whose shape they cannot read is red rather than green.
+      smoke-command: |
+        DAPR_E2E_ENABLED=1 dotnet test MeridianJump/Tests.EndToEnd/MeridianJump.Tests.EndToEnd.csproj -c Release 2>&1 | tee e2e.log
+        if ! grep -Eq '^[[:space:]]*succeeded: [1-9][0-9]*[[:space:]]*$' e2e.log; then
+          echo "::error::The end-to-end suite passed no tests."
+          exit 1
+        fi
+        if ! grep -Eq '^[[:space:]]*skipped: 0[[:space:]]*$' e2e.log; then
+          echo "::error::The end-to-end suite skipped tests."
+          exit 1
+        fi
+
   notify:
-    needs: [build]
+    needs: [build, smoke]
     if: failure() && github.event_name == 'schedule'
     permissions:
       issues: write

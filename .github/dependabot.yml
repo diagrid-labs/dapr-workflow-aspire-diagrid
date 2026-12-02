@@ -9,6 +9,7 @@ updates:
       - "/MeridianJump/Navigation"
       - "/MeridianJump/ServiceDefaults"
       - "/MeridianJump/MeridianJump.Tests"
+      - "/MeridianJump/Tests.EndToEnd"
     schedule:
       interval: weekly
     groups:
