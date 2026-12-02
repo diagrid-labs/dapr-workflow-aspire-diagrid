@@ -21,6 +21,8 @@ None of that proves DemoTime behaves. That is what is left.
 
 Run `00-setup` first, then the five demo acts in the order they are numbered.
 
+Run them with `USE_DIAGRID` unset, so all five demos go against the `meridian-jump` project on Diagrid. That has to happen before this work merges, because CI runs the demos on open source Dapr only and never checks that side.
+
 For each act, the question is the same: does every scene do what its title says? Specifically:
 
 - Does the file open?

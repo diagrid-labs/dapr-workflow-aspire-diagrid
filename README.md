@@ -103,6 +103,33 @@ Each start request returns `202` with an `instanceId`. To check on a run, call `
 | `COMPLETED` | The run has finished, and `output` holds the result. |
 | `FAILED` | The run stopped with an error. |
 
+## Run on open source Dapr instead
+
+The repo runs two ways. `USE_DIAGRID` decides which, and it defaults to true, so everything above is what you get without setting anything, and that is still how the demos are presented.
+
+Set it to false and the same solution runs against open source Dapr. The AppHost starts a local sidecar for each app instead of connecting them to a Diagrid project, so no Diagrid account, login or CLI is involved:
+
+```bash
+cd MeridianJump/AppHost
+USE_DIAGRID=false aspire run
+```
+
+In Windows PowerShell:
+
+```powershell
+cd MeridianJump/AppHost
+$env:USE_DIAGRID = "false"
+aspire run
+```
+
+You still need the Dapr CLI and Docker from the prerequisites, with `dapr init` already run. The sidecars load one component, [`MeridianJump/AppHost/Resources/statestore.yaml`](MeridianJump/AppHost/Resources/statestore.yaml): Redis with `actorStateStore: "true"`. Dapr Workflow is built on actors and will not place them without a state store carrying that flag, and Redis rather than an in-memory store is what lets demo 4's run survive the restart.
+
+All five demos work this way, demo 5 included. Whether its activity in the `navigation` app would resolve on open source Dapr was an open question until it was run; it does, and the `course` field comes back as `Ensign Varga's course Vesper Reach-4821.3 laid in from Navigation`.
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the demos that way on every pull request. The end-to-end tests start the AppHost with `USE_DIAGRID=false` and send the requests from [`http/`](http) over HTTP. Demo 4 is covered in full: the test stops `engineering` mid-jump and starts it again, then checks that the same `instanceId` reaches `COMPLETED` without a second request, and that the logs hold the warp core line at least twice and the course line exactly once. The run on this branch was green, with 27 tests in `build` and 6 end-to-end tests in `smoke`, none failed and none skipped. CI uses Dapr runtime 1.19.2 and CLI 1.19.1, the shared workflow's defaults.
+
+CI never touches a Diagrid account. That is why the Diagrid side is still checked by hand, which is what [`docs/rehearsal.md`](docs/rehearsal.md) is for.
+
 ## Driving the demos with DemoTime
 
 The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo/`](.demo), one per demo, so a live run is a list of steps rather than a set of things to remember. Open the repo in VS Code, accept the two recommended extensions, then run `00-setup` first and the demo acts in the order they are numbered, which is demos 1, 4, 3, 2, 5.
