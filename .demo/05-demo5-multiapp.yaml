@@ -8,49 +8,25 @@ scenes:
     moves:
       - action: open
         path: MeridianJump/Engineering/Workflows/MultiAppJumpWorkflow.cs
-      - action: highlight
-        path: MeridianJump/Engineering/Workflows/MultiAppJumpWorkflow.cs
-        startPlaceholder: "// Same activity name as Engineering's own PlotCourseActivity"
-        endPlaceholder: "nameof(PlotCourseActivity), order, navigation"
-        highlightWholeLine: true
-
-  - title: The request
-    moves:
-      - action: open
-        path: http/demo5-multiapp.http
-      - action: highlight
-        path: http/demo5-multiapp.http
-        startPlaceholder: "### Start the multi-app jump."
-        endPlaceholder: '{ "destination": "Vesper Reach", "stardate": "4821.3" }'
-        highlightWholeLine: true
 
   - title: SEND IT
     moves:
+      - action: open
+        path: http/demo5-multiapp.http
       - action: showInfoMessage
         message: >-
           Click Send Request. If navigation is not Running this sits at RUNNING with no error and
           nothing says why, so check the dashboard before blaming the workflow.
 
-  - title: The engineering log does not show the course being plotted
-    moves:
-      - action: focusTerminal
-        terminalId: aspire-logs
-
-  - title: SEND THE POLL - Ensign Varga plotted it, from Navigation
-    moves:
-      - action: open
-        path: http/demo5-multiapp.http
-      - action: highlight
-        path: http/demo5-multiapp.http
-        startPlaceholder: "# The proof is the officer's name"
-        endPlaceholder: GET {{engineering}}/jumps/{{multiApp.response.body.instanceId}}
-        highlightWholeLine: true
-
-  - title: The cross-app run in the Diagrid console
+  - title: PlotCourse did not run here - open the newest run for the graph
     moves:
       - action: openWebsite
         url: https://catalyst.r1.diagrid.io/workflows/names/engineering/MultiAppJumpWorkflow
 
+  - title: SEND THE GET - Ensign Varga plotted it, from Navigation
+    moves:
+      - action: showInfoMessage
+        message: Send the GET. The course field names Ensign Varga, who works in navigation, so that activity did not run in engineering.
 
   - title: Every workflow of the five demos, in one list
     moves:

@@ -1,11 +1,23 @@
 title: 00 - Setup
-version: 3
 description: Run this before the stream. It starts the application, the log follow and the dashboard.
+version: 3
 scenes:
-  - title: Presentation view
+  - title: Check the Diagrid login
     moves:
-      - action: setPresentationView
-
+      - action: executeTerminalCommand
+        command: diagrid login
+        terminalId: aspire-cmd
+        autoExecute: false
+        insertTypingMode: instant
+      - action: showInfoMessage
+        message: 'The command is typed, not run. Press Enter only if you are not logged in already: the AppHost shells into the Diagrid CLI on startup to create or connect meridian-jump, and without a login aspire run fails there. A login opens a browser, so do this before the stream.'
+  - title: Confirm who you are and which org is active
+    moves:
+      - action: executeTerminalCommand
+        command: diagrid whoami
+        terminalId: aspire-cmd
+        autoExecute: true
+        insertTypingMode: instant
   - title: Start the application
     moves:
       - action: executeTerminalCommand
@@ -20,7 +32,6 @@ scenes:
         autoExecute: true
         insertTypingMode: character-by-character
         insertTypingSpeed: 75
-
   - title: Follow the engineering log
     moves:
       - action: waitForTimeout
@@ -30,7 +41,6 @@ scenes:
         terminalId: aspire-logs
         autoExecute: true
         insertTypingMode: instant
-
   - title: Warm the command terminal
     moves:
       - action: executeTerminalCommand
@@ -38,26 +48,13 @@ scenes:
         terminalId: aspire-cmd
         autoExecute: true
         insertTypingMode: instant
-
   - title: Open the dashboard
     moves:
       - action: openWebsite
         url: http://localhost:15301
-
-  - title: Log in to the dashboard, then check BOTH apps show Running
-    moves:
-      - action: showInfoMessage
-        message: >-
-          The dashboard asks for a browser token the first time. Open the login link that aspire run
-          printed in the aspire-run terminal, which carries the token, and the deep link demo 4 uses
-          will work afterwards. Then confirm engineering AND navigation both show Running. A stopped
-          navigation makes demo 5 look broken: it sits at RUNNING with no error and nothing says why.
-
   - title: Log in to the Diagrid console
     moves:
       - action: openWebsite
         url: https://catalyst.r1.diagrid.io/apps
       - action: showInfoMessage
-        message: >-
-          Every demo act ends on a console page. Log in now, in the same browser window the stream
-          will use, so no demo lands on a login screen in front of the audience.
+        message: Every demo act ends on a console page. Log in now, in the same browser window the stream will use, so no demo lands on a login screen in front of the audience.

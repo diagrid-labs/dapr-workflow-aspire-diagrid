@@ -6,33 +6,21 @@ scenes:
     moves:
       - action: openWebsite
         url: https://catalyst.r1.diagrid.io/apps
-
   - title: The workflow is a chain of four activities
     moves:
       - action: open
         path: MeridianJump/Engineering/Workflows/JumpWorkflow.cs
-  - title: The request that starts it
-    moves:
-      - action: open
-        path: http/demo1-chaining.http
   - title: SEND IT - click Send Request above the POST
     moves:
-      - action: showInfoMessage
-        message: Click the Send Request link above the POST. DemoTime does not send it for you.
-  - title: Watch the activities run
-    moves:
-      - action: focusTerminal
-        terminalId: aspire-logs
-  - title: SEND THE POLL - RUNNING, then COMPLETED with the output
-    moves:
       - action: open
         path: http/demo1-chaining.http
-      - action: highlight
-        path: http/demo1-chaining.http
-        startPlaceholder: '# Run this a few times while the jump is going'
-        endPlaceholder: GET {{engineering}}/jumps/{{jump.response.body.instanceId}}
-        highlightWholeLine: true
-  - title: The runs in the Diagrid console
+      - action: showInfoMessage
+        message: Click the Send Request link above the POST. DemoTime does not send it for you.
+  - title: Watch the activities run - open the newest run for the graph
     moves:
       - action: openWebsite
         url: https://catalyst.r1.diagrid.io/workflows/names/engineering/JumpWorkflow
+  - title: SEND THE GET - RUNNING, then COMPLETED with the output
+    moves:
+      - action: showInfoMessage
+        message: Send the GET a few times. RUNNING at first, then COMPLETED with the four officers' lines in the output.

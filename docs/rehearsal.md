@@ -8,7 +8,7 @@ Do it on Windows first, then on the Mac.
 
 - Every request in [`http/`](../http) was sent against the live app and returned what the README says.
 - Every `aspire` command an act runs was run by hand, including demo 4's stop and start.
-- A script checked that each act parses, that every action it uses is a real DemoTime action, that no action is macOS only, that no command uses a shell-specific tool, that every file an act points at exists, and that every highlight anchor occurs exactly once in the file it points at.
+- A script checked that each act parses, that every action it uses is a real DemoTime action, that no action is macOS only, that no command uses a shell-specific tool, and that every file an act points at exists.
 
 None of that proves DemoTime behaves. That is what is left.
 
@@ -21,10 +21,11 @@ None of that proves DemoTime behaves. That is what is left.
 
 Run `00-setup` first, then the five demo acts in the order they are numbered.
 
+Run them with `USE_DIAGRID` unset, so all five demos go against the `meridian-jump` project on Diagrid. That has to happen before this work merges, because CI runs the demos on open source Dapr only and never checks that side.
+
 For each act, the question is the same: does every scene do what its title says? Specifically:
 
 - Does the file open?
-- Does the highlight land on the request named in the scene title, and not on a neighbouring one?
 - When a scene reveals the terminal, does it focus the one running the app rather than opening an empty one?
 - Does the demo produce the output the README's section for it describes?
 

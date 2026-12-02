@@ -25,6 +25,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Engineering\Engineering.csproj" />
     <ProjectReference Include="..\Navigation\Navigation.csproj" />
+    <!-- The AppHost is referenced, not copied in, so the tests assert the shape of the code that runs. -->
+    <ProjectReference Include="..\AppHost\AppHost.csproj" />
   </ItemGroup>
 
 </Project>

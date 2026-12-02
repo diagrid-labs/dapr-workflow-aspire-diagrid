@@ -29,7 +29,7 @@ flowchart LR
 
 ## Prerequisites
 
-- A [Diagrid account](https://www.diagrid.io/pricing), with an organization you can create projects in. The free tier is enough.
+- A [Diagrid account](https://www.diagrid.io/pricing), with an organization you can create projects in. The free tier is enough. (Neither the account nor the Diagrid CLI below is needed to run the demos — see [Run on open source Dapr instead](#run-on-open-source-dapr-instead).)
 - [.NET SDK 10](https://dotnet.microsoft.com/download). `global.json` pins 10.0.400 or a later patch.
 - [Docker](https://docs.docker.com/get-docker/) or another container runtime.
 - The Dapr CLI 1.19.1, with the 1.19.2 runtime. If you have an older Dapr installed, start clean:
@@ -103,6 +103,33 @@ Each start request returns `202` with an `instanceId`. To check on a run, call `
 | `COMPLETED` | The run has finished, and `output` holds the result. |
 | `FAILED` | The run stopped with an error. |
 
+## Run on open source Dapr instead
+
+The repo runs two ways. `USE_DIAGRID` decides which, and it defaults to true, so everything above is what you get without setting anything, and that is still how the demos are presented.
+
+Set it to false and the same solution runs against open source Dapr. The AppHost starts a local sidecar for each app instead of connecting them to a Diagrid project, so no Diagrid account, login or CLI is involved:
+
+```bash
+cd MeridianJump/AppHost
+USE_DIAGRID=false aspire run
+```
+
+In Windows PowerShell:
+
+```powershell
+cd MeridianJump/AppHost
+$env:USE_DIAGRID = "false"
+aspire run
+```
+
+You still need the Dapr CLI and Docker from the prerequisites, with `dapr init` already run. The sidecars load one component, [`MeridianJump/AppHost/Resources/statestore.yaml`](MeridianJump/AppHost/Resources/statestore.yaml): Redis with `actorStateStore: "true"`. Dapr Workflow is built on actors and will not place them without a state store carrying that flag, and Redis rather than an in-memory store is what lets demo 4's run survive the restart.
+
+All five demos work this way, demo 5 included. Whether its activity in the `navigation` app would resolve on open source Dapr was an open question until it was run; it does, and the `course` field comes back as `Ensign Varga's course Vesper Reach-4821.3 laid in from Navigation`.
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the demos that way on every pull request. The end-to-end tests start the AppHost with `USE_DIAGRID=false` and send the requests from [`http/`](http) over HTTP. Demo 4 is covered in full: the test stops `engineering` mid-jump and starts it again, then checks that the same `instanceId` reaches `COMPLETED` without a second request, and that the logs hold the warp core line at least twice and the course line exactly once. The job fails unless every end-to-end test ran and passed, so a suite that quietly skipped itself or lost tests cannot read as green. CI uses Dapr runtime 1.19.2 and CLI 1.19.1, the shared workflow's defaults.
+
+CI never touches a Diagrid account. That is why the Diagrid side is still checked by hand, which is what [`docs/rehearsal.md`](docs/rehearsal.md) is for.
+
 ## Driving the demos with DemoTime
 
 The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo/`](.demo), one per demo, so a live run is a list of steps rather than a set of things to remember. Open the repo in VS Code, accept the two recommended extensions, then run `00-setup` first and the demo acts in the order they are numbered, which is demos 1, 4, 3, 2, 5.
@@ -115,14 +142,15 @@ The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo
 | [`03-demo3-human.yaml`](.demo/03-demo3-human.yaml) | Demo 3, human in the loop |
 | [`04-demo2-fanout.yaml`](.demo/04-demo2-fanout.yaml) | Demo 2, fan-out |
 | [`05-demo5-multiapp.yaml`](.demo/05-demo5-multiapp.yaml) | Demo 5, multi-app |
+| [`06-reset.yaml`](.demo/06-reset.yaml) | Stops the app and the log follow, and leaves the AppHost folder. Run it after the demos. |
 
-**DemoTime does not send the requests.** Each act opens the right file in [`http/`](http) and highlights the request, and you click REST Client's Send Request link above it. A scene whose title starts with SEND is waiting for you.
+**DemoTime does not send the requests.** Each act opens the right file in [`http/`](http), and you click REST Client's Send Request link above the request. The files are short and nothing is highlighted, so the whole file stays readable. A scene whose title starts with SEND is waiting for you.
 
 **Three terminals, by name.** `00-setup` starts all of them: `aspire-run` holds the application, `aspire-logs` follows the engineering log and is the panel the acts reveal, and `aspire-cmd` is where demo 4's stop and start run. `aspire run` prints only a status table, not the application's log lines, which is why the follow terminal exists.
 
 **Every demo ends in the Diagrid console.** The last scene of each act opens that demo's workflow in the console, so the run you just drove is also visible on the managed side. Demo 1 opens on the apps page and demo 5 closes on the list of workflow names. These are live pages, which is why `00-setup` opens the console at the end for you to log in first. One thing they will not show: activity inputs and outputs are withheld at the organization's data-sharing level, so demo 5's proof, the officer's name, stays in the `navigation` log and the `course` field.
 
-**The acts have not been rehearsed.** They were written and checked without running DemoTime itself: every request in `http/` was sent against the live app, every `aspire` command in an act was run, and [`scripts/validate-acts.py`](scripts/validate-acts.py) checked that each act parses, uses real DemoTime actions, avoids anything macOS-only, and that every highlight anchor occurs exactly once in the file it points at. What none of that proves is that the acts behave in the editor. [`docs/rehearsal.md`](docs/rehearsal.md) is the pass that would prove it.
+**The acts have not been rehearsed.** They were written and checked without running DemoTime itself: every request in `http/` was sent against the live app, every `aspire` command in an act was run, and [`scripts/validate-acts.py`](scripts/validate-acts.py) checked that each act parses, uses real DemoTime actions, avoids anything macOS-only, and that every file an act points at exists. What none of that proves is that the acts behave in the editor. [`docs/rehearsal.md`](docs/rehearsal.md) is the pass that would prove it.
 
 ## Good to know
 

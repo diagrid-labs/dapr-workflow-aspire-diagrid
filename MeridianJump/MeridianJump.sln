@@ -13,6 +13,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Navigation", "Navigation\Na
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MeridianJump.Tests", "MeridianJump.Tests\MeridianJump.Tests.csproj", "{D178C78D-0D04-4215-B3DF-1F3E36944025}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests.EndToEnd", "Tests.EndToEnd", "{B1C4D0B1-65E8-7207-5CD2-EE64638690BF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MeridianJump.Tests.EndToEnd", "Tests.EndToEnd\MeridianJump.Tests.EndToEnd.csproj", "{6285637E-AE55-483E-A6B0-02E404DFBEBB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -83,8 +87,23 @@ Global
 		{D178C78D-0D04-4215-B3DF-1F3E36944025}.Release|x64.Build.0 = Release|Any CPU
 		{D178C78D-0D04-4215-B3DF-1F3E36944025}.Release|x86.ActiveCfg = Release|Any CPU
 		{D178C78D-0D04-4215-B3DF-1F3E36944025}.Release|x86.Build.0 = Release|Any CPU
+		{6285637E-AE55-483E-A6B0-02E404DFBEBB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6285637E-AE55-483E-A6B0-02E404DFBEBB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6285637E-AE55-483E-A6B0-02E404DFBEBB}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{6285637E-AE55-483E-A6B0-02E404DFBEBB}.Debug|x64.Build.0 = Debug|Any CPU
+		{6285637E-AE55-483E-A6B0-02E404DFBEBB}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6285637E-AE55-483E-A6B0-02E404DFBEBB}.Debug|x86.Build.0 = Debug|Any CPU
+		{6285637E-AE55-483E-A6B0-02E404DFBEBB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6285637E-AE55-483E-A6B0-02E404DFBEBB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6285637E-AE55-483E-A6B0-02E404DFBEBB}.Release|x64.ActiveCfg = Release|Any CPU
+		{6285637E-AE55-483E-A6B0-02E404DFBEBB}.Release|x64.Build.0 = Release|Any CPU
+		{6285637E-AE55-483E-A6B0-02E404DFBEBB}.Release|x86.ActiveCfg = Release|Any CPU
+		{6285637E-AE55-483E-A6B0-02E404DFBEBB}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{6285637E-AE55-483E-A6B0-02E404DFBEBB} = {B1C4D0B1-65E8-7207-5CD2-EE64638690BF}
 	EndGlobalSection
 EndGlobal

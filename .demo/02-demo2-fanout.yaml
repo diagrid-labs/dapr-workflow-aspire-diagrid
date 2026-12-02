@@ -1,0 +1,22 @@
+title: 02 - Demo 2, fan-out and fan-in
+description: Four subsystem checks run at once and fold back into one verdict. About 7 seconds, against 16 if they ran one after the other.
+version: 3
+scenes:
+  - title: Start them all, then wait for all of them
+    moves:
+      - action: open
+        path: MeridianJump/Engineering/Workflows/PreJumpChecksWorkflow.cs
+  - title: SEND IT - then watch four checks start together
+    moves:
+      - action: open
+        path: http/demo2-fanout.http
+      - action: showInfoMessage
+        message: Click Send Request, then advance. The four checks start at once, so the graph fans out into four branches rather than one chain.
+  - title: Four at once - open the newest run for the graph
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/PreJumpChecksWorkflow
+  - title: SEND THE GET - one verdict from four reports
+    moves:
+      - action: showInfoMessage
+        message: Send the GET. One GO verdict, folded back from the four subsystem reports.
