@@ -35,7 +35,7 @@ scenes:
   - title: Follow the engineering log
     moves:
       - action: waitForTimeout
-        timeout: 15000
+        timeout: 3000
       - action: executeTerminalCommand
         command: aspire logs engineering -t -f
         terminalId: aspire-logs
