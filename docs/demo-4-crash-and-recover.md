@@ -151,4 +151,4 @@ Stopping and starting `engineering` with no workflow in flight leaves the app ab
 
 ## Known noise
 
-After each start the log shows warnings such as `Workflow 'JumpWorkflow' is already registered`. They are harmless here, and you can ignore them.
+Older versions of the app logged `Workflow 'JumpWorkflow' is already registered` after each start. They no longer do.

@@ -30,8 +30,30 @@ flowchart LR
 ## Prerequisites
 
 - A [Diagrid account](https://www.diagrid.io/pricing), with an organization you can create projects in. The free tier is enough.
-- [.NET SDK 10](https://dotnet.microsoft.com/download).
-- The [Aspire CLI](https://aspire.dev). The demos were tested with Aspire CLI 13.6.0.
+- [.NET SDK 10](https://dotnet.microsoft.com/download). `global.json` pins 10.0.400 or a later patch.
+- [Docker](https://docs.docker.com/get-docker/) or another container runtime.
+- The Dapr CLI 1.19.1, with the 1.19.2 runtime. If you have an older Dapr installed, start clean:
+
+  ```bash
+  dapr uninstall --all
+  dapr init --runtime-version 1.19.2
+  dapr --version
+  ```
+
+  `dapr --version` should show CLI version 1.19.1 and runtime version 1.19.2.
+- The [Aspire CLI](https://aspire.dev), pinned to 17.0.0 (Aspire 13 CLIs can't run this AppHost). Install it with:
+
+  ```bash
+  curl -sSL https://aka.ms/aspire/get/install.sh | bash -s -- --version 17.0.0
+  ```
+
+  On Windows, in PowerShell:
+
+  ```powershell
+  & ([scriptblock]::Create((irm https://aka.ms/aspire/get/install.ps1))) -Version 17.0.0
+  ```
+
+  Check it with `aspire --version`.
 - The [Diagrid CLI](https://docs.diagrid.io), version 1.85.0 or later.
 
 ## Run the apps
@@ -105,7 +127,7 @@ The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo
 ## Good to know
 
 - `aspire describe` prints the `DAPR_API_TOKEN` and an OTLP key in plain text. Don't share its output. To look at a resource, use the **Resources** page in the dashboard instead.
-- At startup, both apps log a warning for every workflow and activity: `warn: Dapr.Workflow.Worker.WorkflowsFactory ... '<name>' is already registered`. You can ignore it; the demos work as expected.
+- The apps don't register their workflows and activities by hand. The Dapr.Workflow source generator does it, so there are no `is already registered` warnings at startup.
 
 ## Clean up
 
