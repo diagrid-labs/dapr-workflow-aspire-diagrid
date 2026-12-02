@@ -1,0 +1,41 @@
+title: 06 - Reset
+version: 3
+description: >-
+  Run this after the demos. It stops the application with Ctrl+C in the terminal that started it,
+  stops the log follow, and leaves the AppHost folder so the next run starts from the repo root.
+scenes:
+  - title: Stop the application with Ctrl+C
+    moves:
+      - action: focusTerminal
+        terminalId: aspire-run
+      - action: executeVSCodeCommand
+        command: workbench.action.terminal.sendSequence
+        args:
+          text: "\u0003"
+      - action: waitForTimeout
+        timeout: 5000
+
+  - title: Leave the AppHost folder
+    moves:
+      - action: executeTerminalCommand
+        command: cd ../..
+        terminalId: aspire-run
+        autoExecute: true
+        insertTypingMode: instant
+
+  - title: Stop following the engineering log
+    moves:
+      - action: focusTerminal
+        terminalId: aspire-logs
+      - action: executeVSCodeCommand
+        command: workbench.action.terminal.sendSequence
+        args:
+          text: "\u0003"
+
+  - title: Check nothing is still running
+    moves:
+      - action: showInfoMessage
+        message: >-
+          The Resources page should be gone and ports 5301, 5302 and 15301 free. If the dashboard
+          still answers, the AppHost did not stop: focus the aspire-run terminal and press Ctrl+C
+          again. The Diagrid project meridian-jump stays as it is; nothing here deletes it.

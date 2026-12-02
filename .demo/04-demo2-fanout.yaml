@@ -14,18 +14,10 @@ scenes:
         endPlaceholder: var reports = await Task.WhenAll(checks);
         highlightWholeLine: true
 
-  - title: The request
+  - title: SEND IT - then watch four checks start together
     moves:
       - action: open
         path: http/demo2-fanout.http
-      - action: highlight
-        path: http/demo2-fanout.http
-        startPlaceholder: "### Start the pre-jump checks."
-        endPlaceholder: '{ "destination": "Vesper Reach", "stardate": "4821.3" }'
-        highlightWholeLine: true
-
-  - title: SEND IT - then watch four checks start together
-    moves:
       - action: showInfoMessage
         message: >-
           Click Send Request, then advance. The four checks start at once, so the terminal shows
@@ -36,15 +28,10 @@ scenes:
       - action: focusTerminal
         terminalId: aspire-logs
 
-  - title: SEND THE POLL - one verdict from four reports
+  - title: SEND THE GET - one verdict from four reports
     moves:
       - action: open
         path: http/demo2-fanout.http
-      - action: highlight
-        path: http/demo2-fanout.http
-        startPlaceholder: "### Poll it. One verdict, folded back from four reports."
-        endPlaceholder: GET {{engineering}}/jumps/{{checks.response.body.instanceId}}
-        highlightWholeLine: true
 
   - title: Four checks at once, in the Diagrid console
     moves:

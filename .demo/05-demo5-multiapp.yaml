@@ -14,18 +14,10 @@ scenes:
         endPlaceholder: "nameof(PlotCourseActivity), order, navigation"
         highlightWholeLine: true
 
-  - title: The request
+  - title: SEND IT
     moves:
       - action: open
         path: http/demo5-multiapp.http
-      - action: highlight
-        path: http/demo5-multiapp.http
-        startPlaceholder: "### Start the multi-app jump."
-        endPlaceholder: '{ "destination": "Vesper Reach", "stardate": "4821.3" }'
-        highlightWholeLine: true
-
-  - title: SEND IT
-    moves:
       - action: showInfoMessage
         message: >-
           Click Send Request. If navigation is not Running this sits at RUNNING with no error and
@@ -36,21 +28,15 @@ scenes:
       - action: focusTerminal
         terminalId: aspire-logs
 
-  - title: SEND THE POLL - Ensign Varga plotted it, from Navigation
+  - title: SEND THE GET - Ensign Varga plotted it, from Navigation
     moves:
       - action: open
         path: http/demo5-multiapp.http
-      - action: highlight
-        path: http/demo5-multiapp.http
-        startPlaceholder: "# The proof is the officer's name"
-        endPlaceholder: GET {{engineering}}/jumps/{{multiApp.response.body.instanceId}}
-        highlightWholeLine: true
 
   - title: The cross-app run in the Diagrid console
     moves:
       - action: openWebsite
         url: https://catalyst.r1.diagrid.io/workflows/names/engineering/MultiAppJumpWorkflow
-
 
   - title: Every workflow of the five demos, in one list
     moves:

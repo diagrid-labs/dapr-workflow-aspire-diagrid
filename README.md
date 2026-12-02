@@ -142,6 +142,7 @@ The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo
 | [`03-demo3-human.yaml`](.demo/03-demo3-human.yaml) | Demo 3, human in the loop |
 | [`04-demo2-fanout.yaml`](.demo/04-demo2-fanout.yaml) | Demo 2, fan-out |
 | [`05-demo5-multiapp.yaml`](.demo/05-demo5-multiapp.yaml) | Demo 5, multi-app |
+| [`06-reset.yaml`](.demo/06-reset.yaml) | Stops the app and the log follow, and leaves the AppHost folder. Run it after the demos. |
 
 **DemoTime does not send the requests.** Each act opens the right file in [`http/`](http) and highlights the request, and you click REST Client's Send Request link above it. A scene whose title starts with SEND is waiting for you.
 

@@ -14,18 +14,10 @@ scenes:
         endPlaceholder: "ex is TimeoutException or OperationCanceledException"
         highlightWholeLine: true
 
-  - title: Start a jump that needs authorisation
+  - title: SEND IT - the jump will park and wait
     moves:
       - action: open
         path: http/demo3-human.http
-      - action: highlight
-        path: http/demo3-human.http
-        startPlaceholder: "### Start the jump that waits for authorisation."
-        endPlaceholder: '{ "destination": "Vesper Reach", "stardate": "4821.3" }'
-        highlightWholeLine: true
-
-  - title: SEND IT - the jump will park and wait
-    moves:
       - action: showInfoMessage
         message: Click Send Request above the POST. The workflow parks until the captain answers.
 
@@ -34,31 +26,20 @@ scenes:
       - action: focusTerminal
         terminalId: aspire-logs
 
-  - title: SEND THE POLL - it shows RUNNING
+  - title: SEND THE GET - it shows RUNNING
     moves:
       - action: open
         path: http/demo3-human.http
-      - action: highlight
-        path: http/demo3-human.http
-        startPlaceholder: "### Poll the run."
-        endPlaceholder: GET {{engineering}}/jumps/{{authorizedJump.response.body.instanceId}}
-        highlightWholeLine: true
 
   - title: SEND THE AUTHORIZE - the captain says yes
     moves:
-      - action: highlight
+      - action: open
         path: http/demo3-human.http
-        startPlaceholder: "### The captain says yes."
-        endPlaceholder: POST {{engineering}}/jumps/{{authorizedJump.response.body.instanceId}}/authorize
-        highlightWholeLine: true
 
-  - title: SEND THE POLL AGAIN - Approved, by name
+  - title: SEND THE GET AGAIN - Approved, by name
     moves:
-      - action: highlight
+      - action: open
         path: http/demo3-human.http
-        startPlaceholder: "### Poll the run."
-        endPlaceholder: GET {{engineering}}/jumps/{{authorizedJump.response.body.instanceId}}
-        highlightWholeLine: true
 
   - title: The wait for the captain, in the Diagrid console
     moves:
