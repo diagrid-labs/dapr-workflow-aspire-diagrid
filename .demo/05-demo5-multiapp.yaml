@@ -18,20 +18,15 @@ scenes:
           Click Send Request. If navigation is not Running this sits at RUNNING with no error and
           nothing says why, so check the dashboard before blaming the workflow.
 
-  - title: The engineering log does not show the course being plotted
+  - title: PlotCourse did not run here - open the newest run for the graph
     moves:
-      - action: focusTerminal
-        terminalId: aspire-logs
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/MultiAppJumpWorkflow
 
   - title: SEND THE GET - Ensign Varga plotted it, from Navigation
     moves:
       - action: showInfoMessage
         message: Send the GET. The course field names Ensign Varga, who works in navigation, so that activity did not run in engineering.
-
-  - title: The cross-app run in the Diagrid console
-    moves:
-      - action: openWebsite
-        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/MultiAppJumpWorkflow
 
   - title: Every workflow of the five demos, in one list
     moves:

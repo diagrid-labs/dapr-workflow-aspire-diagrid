@@ -24,7 +24,3 @@ scenes:
     moves:
       - action: showInfoMessage
         message: Send the GET a few times. RUNNING at first, then COMPLETED with the four officers' lines in the output.
-  - title: The same graph again, now complete
-    moves:
-      - action: openWebsite
-        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/JumpWorkflow

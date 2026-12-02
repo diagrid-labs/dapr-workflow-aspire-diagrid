@@ -11,16 +11,12 @@ scenes:
       - action: open
         path: http/demo2-fanout.http
       - action: showInfoMessage
-        message: Click Send Request, then advance. The four checks start at once, so the terminal shows them interleaved rather than one after the other.
-  - title: Four at once
+        message: Click Send Request, then advance. The four checks start at once, so the graph fans out into four branches rather than one chain.
+  - title: Four at once - open the newest run for the graph
     moves:
-      - action: focusTerminal
-        terminalId: aspire-logs
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/PreJumpChecksWorkflow
   - title: SEND THE GET - one verdict from four reports
     moves:
       - action: showInfoMessage
         message: Send the GET. One GO verdict, folded back from the four subsystem reports.
-  - title: Four checks at once, in the Diagrid console
-    moves:
-      - action: openWebsite
-        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/PreJumpChecksWorkflow
