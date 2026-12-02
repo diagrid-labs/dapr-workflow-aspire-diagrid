@@ -52,6 +52,9 @@ public sealed class AppFixture : IAsyncLifetime
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>How long one request is given before it is treated as the app not answering.</summary>
+    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
+
     /// <summary>How long a healthy resource is given to produce its first line of output.</summary>
     private static readonly TimeSpan FirstLogLineTimeout = TimeSpan.FromSeconds(3);
 
@@ -120,11 +123,7 @@ public sealed class AppFixture : IAsyncLifetime
 
             await RequireLogsAsync(DemoWiring.EngineeringAppId);
 
-            _engineering = new HttpClient
-            {
-                BaseAddress = _app.GetEndpoint(DemoWiring.EngineeringAppId, "api"),
-                Timeout = TimeSpan.FromSeconds(30),
-            };
+            RefreshEngineering();
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
@@ -156,6 +155,28 @@ public sealed class AppFixture : IAsyncLifetime
             await _app.DisposeAsync();
             _app = null;
         }
+    }
+
+    /// <summary>
+    ///     Points <see cref="Engineering" /> at the endpoint the running application resolves right now.
+    ///     <para>
+    ///         Called once at startup, and again by demo 4 after it has stopped and started the app. A
+    ///         restarted resource is expected to come back on the port it already had, but if it ever did
+    ///         not, a client built at startup would spend the rest of the test knocking on a closed port and
+    ///         the failure would read as a workflow that never recovered. Re-reading the address costs
+    ///         nothing and takes that reading off the table.
+    ///     </para>
+    /// </summary>
+    public void RefreshEngineering()
+    {
+        var address = App.GetEndpoint(DemoWiring.EngineeringAppId, "api");
+        if (_engineering is not null && _engineering.BaseAddress == address)
+        {
+            return;
+        }
+
+        _engineering?.Dispose();
+        _engineering = new HttpClient { BaseAddress = address, Timeout = RequestTimeout };
     }
 
     /// <summary>
