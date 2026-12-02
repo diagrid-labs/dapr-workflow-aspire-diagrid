@@ -76,4 +76,4 @@ So if the jump sits in `RUNNING` with the `engineering` console silent right aft
 
 ## Warnings on startup
 
-Both apps print `warn: Dapr.Workflow.Worker.WorkflowsFactory ... '<name>' is already registered` for every workflow and activity they register. Pre-existing: it was reproduced on `engineering` at the commit before demo 5. The cause was not found, and the warnings don't affect the demo.
+There are none about registration. Earlier versions logged `warn: Dapr.Workflow.Worker.WorkflowsFactory ... '<name>' is already registered` for every workflow and activity, because the apps registered them by hand and the source generator registered them again. The explicit calls are gone, so the warnings are too.

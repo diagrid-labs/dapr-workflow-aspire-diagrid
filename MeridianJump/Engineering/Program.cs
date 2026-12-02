@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Dapr.Workflow;
-using Engineering.Activities;
 using Engineering.Models;
 using Engineering.Workflows;
 
@@ -8,21 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
-builder.Services.AddDaprWorkflow(options =>
-{
-    options.RegisterWorkflow<JumpWorkflow>();
-    options.RegisterActivity<PlotCourseActivity>();
-    options.RegisterActivity<ChargeWarpCoreActivity>();
-    options.RegisterActivity<AlignSensorArrayActivity>();
-    options.RegisterActivity<EngageJumpActivity>();
-    options.RegisterWorkflow<AuthorizedJumpWorkflow>();
-    options.RegisterActivity<RequestAuthorizationActivity>();
-    options.RegisterActivity<AbortJumpActivity>();
-    options.RegisterWorkflow<PreJumpChecksWorkflow>();
-    options.RegisterActivity<CheckSubsystemActivity>();
-    options.RegisterActivity<SummarizeChecksActivity>();
-    options.RegisterWorkflow<MultiAppJumpWorkflow>();
-});
+// Workflows and activities are registered by the Dapr.Workflow source generator.
+builder.Services.AddDaprWorkflow();
 
 var app = builder.Build();
 
