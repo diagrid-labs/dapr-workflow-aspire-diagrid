@@ -2,8 +2,24 @@ title: 03 - Demo 2, fan-out and fan-in
 description: Four subsystem checks run at once and fold back into one verdict. About 7 seconds, against 16 if they ran one after the other.
 version: 3
 scenes:
+  - title: Demo 2 - fan-out and fan-in
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/03-demo2/01-section.md
+  - title: What the pattern is, and when to reach for it
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/03-demo2/02-explanation.md
+  - title: The workflow, as a diagram
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/03-demo2/03-diagram.md
   - title: Start them all, then wait for all of them
     moves:
+      - action: unsetPresentationView
       - action: open
         path: MeridianJump/Engineering/Workflows/PreJumpChecksWorkflow.cs
   - title: SEND IT - then watch four checks start together
