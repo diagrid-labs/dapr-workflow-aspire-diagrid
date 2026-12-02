@@ -37,13 +37,21 @@ jobs:
       # that never reached the suite looks like. So the run is teed to a log and the Microsoft
       # Testing Platform summary is read back: at least one test succeeded, and none were skipped.
       # Both greps fail closed, so a summary whose shape they cannot read is red rather than green.
+      #
+      # The summary is matched against a stripped copy, not against e2e.log itself. On a runner the
+      # platform paints the summary, so the line is an escape sequence followed by "  succeeded: 5"
+      # and an anchored pattern never matches it. The sed drops ANSI escapes and the tr drops the
+      # carriage returns, which leaves the anchors something to hold on to whatever the colouring.
+      # NO_COLOR asks for no escapes in the first place; it is the belt, the sed is the braces.
+      # e2e-summary.log is named .log so the workflow's failure artifact picks it up too.
       smoke-command: |
-        DAPR_E2E_ENABLED=1 dotnet test MeridianJump/Tests.EndToEnd/MeridianJump.Tests.EndToEnd.csproj -c Release 2>&1 | tee e2e.log
-        if ! grep -Eq '^[[:space:]]*succeeded: [1-9][0-9]*[[:space:]]*$' e2e.log; then
+        NO_COLOR=1 DAPR_E2E_ENABLED=1 dotnet test MeridianJump/Tests.EndToEnd/MeridianJump.Tests.EndToEnd.csproj -c Release 2>&1 | tee e2e.log
+        sed -E 's#\x1B\[[0-9;:?]*[@-~]##g' e2e.log | tr -d '\r' > e2e-summary.log
+        if ! grep -Eq '^[[:space:]]*succeeded: [1-9][0-9]*[[:space:]]*$' e2e-summary.log; then
           echo "::error::The end-to-end suite passed no tests."
           exit 1
         fi
-        if ! grep -Eq '^[[:space:]]*skipped: 0[[:space:]]*$' e2e.log; then
+        if ! grep -Eq '^[[:space:]]*skipped: 0[[:space:]]*$' e2e-summary.log; then
           echo "::error::The end-to-end suite skipped tests."
           exit 1
         fi
