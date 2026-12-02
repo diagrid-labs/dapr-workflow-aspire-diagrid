@@ -28,13 +28,24 @@ BANNED_SUBSTR = ["curl", "powershell", "pwsh", "Invoke-RestMethod", "Invoke-WebR
 root = os.getcwd()
 problems, checked = [], 0
 
+
+def scenes(doc):
+    """The scenes that actually run.
+
+    A scene marked `disabled: true` is skipped by DemoTime, so it is skipped here too.
+    The acts use one as a placeholder for a slide somebody else is writing, and the
+    placeholder has to be allowed to point at a file that does not exist yet.
+    """
+    return [sc for sc in doc.get("scenes", []) if not sc.get("disabled")]
+
+
 for f in sorted(glob.glob(".demo/*.yaml")):
     try:
         doc = yaml.safe_load(open(f, encoding="utf-8"))
     except Exception as e:
         problems.append(f"{f}: YAML does not parse: {e}")
         continue
-    for scene in doc.get("scenes", []):
+    for scene in scenes(doc):
         for mv in scene.get("moves", []):
             checked += 1
             a = mv.get("action")
@@ -68,7 +79,7 @@ for f in sorted(glob.glob(".demo/*.yaml")):
 
     # every aspire command must be preceded by a cd in the same terminal
     seen_cd = set()
-    for scene in doc.get("scenes", []):
+    for scene in scenes(doc):
         for mv in scene.get("moves", []):
             if mv.get("action") != "executeTerminalCommand":
                 continue
@@ -84,14 +95,14 @@ created_terminals = set()
 setup = ".demo/00-setup.yaml"
 if os.path.exists(setup):
     d = yaml.safe_load(open(setup, encoding="utf-8"))
-    for sc in d.get("scenes", []):
+    for sc in scenes(d):
         for mv in sc.get("moves", []):
             if mv.get("action") in ("executeTerminalCommand", "openTerminal") and mv.get("terminalId"):
                 created_terminals.add(mv["terminalId"])
 
 for f in sorted(glob.glob(".demo/*.yaml")):
     d = yaml.safe_load(open(f, encoding="utf-8"))
-    for sc in d.get("scenes", []):
+    for sc in scenes(d):
         moves = sc.get("moves", [])
         for i, mv in enumerate(moves):
             a = mv.get("action")
