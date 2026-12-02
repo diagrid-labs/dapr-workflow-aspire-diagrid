@@ -8,11 +8,6 @@ scenes:
     moves:
       - action: open
         path: MeridianJump/Engineering/Workflows/MultiAppJumpWorkflow.cs
-      - action: highlight
-        path: MeridianJump/Engineering/Workflows/MultiAppJumpWorkflow.cs
-        startPlaceholder: "// Same activity name as Engineering's own PlotCourseActivity"
-        endPlaceholder: "nameof(PlotCourseActivity), order, navigation"
-        highlightWholeLine: true
 
   - title: SEND IT
     moves:

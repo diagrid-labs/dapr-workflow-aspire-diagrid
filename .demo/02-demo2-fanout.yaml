@@ -1,38 +1,25 @@
-title: 04 - Demo 2, fan-out and fan-in
+title: 02 - Demo 2, fan-out and fan-in
+description: Four subsystem checks run at once and fold back into one verdict. About 7 seconds, against 16 if they ran one after the other.
 version: 3
-description: >-
-  Four subsystem checks run at once and fold back into one verdict. About 7 seconds,
-  against 16 if they ran one after the other.
 scenes:
   - title: Start them all, then wait for all of them
     moves:
       - action: open
         path: MeridianJump/Engineering/Workflows/PreJumpChecksWorkflow.cs
-      - action: highlight
-        path: MeridianJump/Engineering/Workflows/PreJumpChecksWorkflow.cs
-        startPlaceholder: .Select(s => context.CallActivityAsync<SubsystemReport>
-        endPlaceholder: var reports = await Task.WhenAll(checks);
-        highlightWholeLine: true
-
   - title: SEND IT - then watch four checks start together
     moves:
       - action: open
         path: http/demo2-fanout.http
       - action: showInfoMessage
-        message: >-
-          Click Send Request, then advance. The four checks start at once, so the terminal shows
-          them interleaved rather than one after the other.
-
+        message: Click Send Request, then advance. The four checks start at once, so the terminal shows them interleaved rather than one after the other.
   - title: Four at once
     moves:
       - action: focusTerminal
         terminalId: aspire-logs
-
   - title: SEND THE GET - one verdict from four reports
     moves:
       - action: showInfoMessage
         message: Send the GET. One GO verdict, folded back from the four subsystem reports.
-
   - title: Four checks at once, in the Diagrid console
     moves:
       - action: openWebsite

@@ -8,11 +8,6 @@ scenes:
     moves:
       - action: open
         path: MeridianJump/Engineering/Workflows/AuthorizedJumpWorkflow.cs
-      - action: highlight
-        path: MeridianJump/Engineering/Workflows/AuthorizedJumpWorkflow.cs
-        startPlaceholder: WaitForExternalEventAsync
-        endPlaceholder: "ex is TimeoutException or OperationCanceledException"
-        highlightWholeLine: true
 
   - title: SEND IT - the jump will park and wait
     moves:
