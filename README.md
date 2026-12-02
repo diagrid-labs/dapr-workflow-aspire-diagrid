@@ -29,7 +29,7 @@ flowchart LR
 
 ## Prerequisites
 
-- A [Diagrid account](https://www.diagrid.io/pricing), with an organization you can create projects in. The free tier is enough.
+- A [Diagrid account](https://www.diagrid.io/pricing), with an organization you can create projects in. The free tier is enough. (Neither the account nor the Diagrid CLI below is needed to run the demos — see [Run on open source Dapr instead](#run-on-open-source-dapr-instead).)
 - [.NET SDK 10](https://dotnet.microsoft.com/download). `global.json` pins 10.0.400 or a later patch.
 - [Docker](https://docs.docker.com/get-docker/) or another container runtime.
 - The Dapr CLI 1.19.1, with the 1.19.2 runtime. If you have an older Dapr installed, start clean:
@@ -126,7 +126,7 @@ You still need the Dapr CLI and Docker from the prerequisites, with `dapr init` 
 
 All five demos work this way, demo 5 included. Whether its activity in the `navigation` app would resolve on open source Dapr was an open question until it was run; it does, and the `course` field comes back as `Ensign Varga's course Vesper Reach-4821.3 laid in from Navigation`.
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the demos that way on every pull request. The end-to-end tests start the AppHost with `USE_DIAGRID=false` and send the requests from [`http/`](http) over HTTP. Demo 4 is covered in full: the test stops `engineering` mid-jump and starts it again, then checks that the same `instanceId` reaches `COMPLETED` without a second request, and that the logs hold the warp core line at least twice and the course line exactly once. The run on this branch was green, with 27 tests in `build` and 6 end-to-end tests in `smoke`, none failed and none skipped. CI uses Dapr runtime 1.19.2 and CLI 1.19.1, the shared workflow's defaults.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the demos that way on every pull request. The end-to-end tests start the AppHost with `USE_DIAGRID=false` and send the requests from [`http/`](http) over HTTP. Demo 4 is covered in full: the test stops `engineering` mid-jump and starts it again, then checks that the same `instanceId` reaches `COMPLETED` without a second request, and that the logs hold the warp core line at least twice and the course line exactly once. The job fails unless every end-to-end test ran and passed, so a suite that quietly skipped itself or lost tests cannot read as green. CI uses Dapr runtime 1.19.2 and CLI 1.19.1, the shared workflow's defaults.
 
 CI never touches a Diagrid account. That is why the Diagrid side is still checked by hand, which is what [`docs/rehearsal.md`](docs/rehearsal.md) is for.
 

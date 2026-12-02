@@ -39,25 +39,62 @@ jobs:
       # Both greps fail closed, so a summary whose shape they cannot read is red rather than green.
       #
       # The summary is matched against a stripped copy, not against e2e.log itself. On a runner the
-      # platform paints the summary, so the line is an escape sequence followed by "  succeeded: 5"
+      # platform paints the summary, so the line is an escape sequence followed by "  succeeded: 6"
       # and an anchored pattern never matches it. The sed drops ANSI escapes and the tr drops the
       # carriage returns, which leaves the anchors something to hold on to whatever the colouring.
       # NO_COLOR asks for no escapes in the first place; it is the belt, the sed is the braces.
       # e2e-summary.log is named .log so the workflow's failure artifact picks it up too.
+      #
+      # EXPECTED is the whole suite, not a floor. A floor of one passes a run that lost five of its
+      # six demos to a filter, a renamed file or a project that stopped being discovered, and this
+      # job is the only automated proof that any demo works. The cost of an exact count is that
+      # adding a test turns the job red until this number moves with it, which is a red the author
+      # of that test sees immediately and fixes in the same commit.
       smoke-command: |
+        EXPECTED=6
         NO_COLOR=1 DAPR_E2E_ENABLED=1 dotnet test MeridianJump/Tests.EndToEnd/MeridianJump.Tests.EndToEnd.csproj -c Release 2>&1 | tee e2e.log
         sed -E 's#\x1B\[[0-9;:?]*[@-~]##g' e2e.log | tr -d '\r' > e2e-summary.log
-        if ! grep -Eq '^[[:space:]]*succeeded: [1-9][0-9]*[[:space:]]*$' e2e-summary.log; then
-          echo "::error::The end-to-end suite passed no tests."
+        if ! grep -Eq "^[[:space:]]*total: $EXPECTED[[:space:]]*$" e2e-summary.log; then
+          echo "::error::The end-to-end suite did not run all $EXPECTED tests. See e2e-summary.log."
           exit 1
         fi
         if ! grep -Eq '^[[:space:]]*skipped: 0[[:space:]]*$' e2e-summary.log; then
           echo "::error::The end-to-end suite skipped tests."
           exit 1
         fi
+        if ! grep -Eq "^[[:space:]]*succeeded: $EXPECTED[[:space:]]*$" e2e-summary.log; then
+          echo "::error::The end-to-end suite did not pass all $EXPECTED tests."
+          exit 1
+        fi
+
+  # Repo-local rather than a call to dapr-smoke.yml, which would install Dapr and stand up its
+  # containers to run a YAML parser. scripts/validate-acts.py is the only check the DemoTime acts
+  # have, and nothing else runs it.
+  acts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      # PyYAML has to be installed explicitly: setup-python puts a clean interpreter on PATH that
+      # has pip and nothing else, so whatever the runner image ships for the system python is not
+      # what the script imports.
+      - name: Install PyYAML
+        run: python -m pip install --disable-pip-version-check pyyaml
+
+      # Run from the repo root: the script globs .demo/*.yaml relative to the working directory.
+      # It prints its move and act counts, so it cannot be silently green on an empty checkout.
+      - name: Validate the DemoTime acts
+        run: python scripts/validate-acts.py
 
   notify:
-    needs: [build, smoke]
+    needs: [build, smoke, acts]
     if: failure() && github.event_name == 'schedule'
     permissions:
       issues: write
