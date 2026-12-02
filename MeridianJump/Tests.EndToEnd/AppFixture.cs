@@ -51,6 +51,9 @@ public sealed class AppFixture : IAsyncLifetime
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>How long a healthy resource is given to produce its first line of output.</summary>
+    private static readonly TimeSpan FirstLogLineTimeout = TimeSpan.FromSeconds(3);
+
     private DistributedApplication? _app;
     private HttpClient? _engineering;
     private ResourceLogSink? _logs;
@@ -113,6 +116,8 @@ public sealed class AppFixture : IAsyncLifetime
                 await _app.ResourceNotifications.WaitForResourceHealthyAsync(
                     appId, WaitBehavior.StopOnResourceUnavailable, cts.Token);
             }
+
+            await RequireLogsAsync(DemoWiring.EngineeringAppId);
 
             _engineering = new HttpClient
             {
@@ -239,6 +244,32 @@ public sealed class AppFixture : IAsyncLifetime
             }
 
             await Task.Delay(PollInterval);
+        }
+    }
+
+    /// <summary>
+    ///     Fails the whole run if the log sink is not being fed. The sink reads the AppHost's logging
+    ///     pipeline rather than an API that would throw, so a renamed logger category in a future Aspire
+    ///     would leave it quietly empty: every <see cref="LogWatch.WaitForAsync" /> would return false, and
+    ///     demo 4 could stop the app at the wrong moment, or pass without having tested recovery at all.
+    ///     <para>
+    ///         Polled rather than counted once, because a resource can report healthy a moment before its
+    ///         first line lands and a bare count would make this guard itself flaky.
+    ///     </para>
+    /// </summary>
+    private async Task RequireLogsAsync(string resourceName)
+    {
+        var deadline = DateTime.UtcNow + FirstLogLineTimeout;
+
+        while (_logs!.Count(resourceName) == 0)
+        {
+            if (DateTime.UtcNow >= deadline)
+            {
+                throw new InvalidOperationException(
+                    $"The log sink received no {resourceName} output within {FirstLogLineTimeout.TotalSeconds:F0} seconds of the resource reporting healthy. Has Aspire changed the '{ResourceLogSink.CategoryPrefix}<resource>' logger category?");
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(100));
         }
     }
 
