@@ -1,4 +1,4 @@
-title: 02 - Demo 2, fan-out and fan-in
+title: 03 - Demo 2, fan-out and fan-in
 description: Four subsystem checks run at once and fold back into one verdict. About 7 seconds, against 16 if they ran one after the other.
 version: 3
 scenes:

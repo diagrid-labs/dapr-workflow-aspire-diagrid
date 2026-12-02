@@ -1,4 +1,4 @@
-title: 04 - Demo 4, crash and recover
+title: 05 - Demo 4, crash and recover
 description: Stop the app mid-run and start it again. The workflow carries on from where it stopped. The audience watches the dashboard Console logs page, because it keeps the lines from before the stop. The proof is the course plotted once and the warp core charged twice.
 version: 3
 scenes:

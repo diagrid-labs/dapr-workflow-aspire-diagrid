@@ -1,6 +1,6 @@
 # Rehearsing the DemoTime acts
 
-The acts in [`.demo/`](../.demo) have never been run. They were written and checked without opening DemoTime, because the checks were automated and DemoTime is driven through the VS Code editor. This is the pass that finds out whether they work.
+The demo scenes in [`.demo/`](../.demo) have been driven by hand since 1 December. The slide scenes in front of them have not: they were written and checked without opening DemoTime, because the checks are automated and DemoTime is driven through the VS Code editor. This is the pass that finds out whether the whole run works.
 
 Do it on Windows first, then on the Mac.
 
@@ -41,7 +41,7 @@ It then opens the dashboard at `http://localhost:15301`. Two things can go wrong
 
 Do not go on until `engineering` and `navigation` both show `Running`.
 
-### `02-demo4-crash`
+### `05-demo4-crash`
 
 This is the act to rehearse properly, and the only one with a timing problem.
 
@@ -51,7 +51,7 @@ Send the POST, watch the console for `Commander Lindqvist brings the warp core u
 
 Afterwards the console should hold the course plotted once and the warp core charged twice, in one scrollback. That is the whole demo. If the page clears on the restart, or the line arrives too late to act on, say so: the fallback is to run `aspire logs engineering -t -f -n 1` in a third terminal as your cue, started before the POST, with the dashboard still being what the audience sees.
 
-### `05-demo5-multiapp`
+### `06-demo5-multiapp`
 
 Worth knowing rather than rehearsing: if `navigation` is stopped, this demo sits at `RUNNING` with `error: null` and nothing says why. Start `navigation` and the same run finishes on its own about 20 seconds later, so a stall mid-demo is recoverable without starting over.
 

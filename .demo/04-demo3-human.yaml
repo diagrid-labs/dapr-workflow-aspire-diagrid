@@ -1,4 +1,4 @@
-title: 03 - Demo 3, human in the loop
+title: 04 - Demo 3, human in the loop
 description: The jump waits for Captain Varn on an external event, with a durable two minute timeout. The stream shows the approval path only.
 version: 3
 scenes:

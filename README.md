@@ -132,17 +132,19 @@ CI never touches a Diagrid account. That is why the Diagrid side is still checke
 
 ## Driving the demos with DemoTime
 
-The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo/`](.demo), one per demo, so a live run is a list of steps rather than a set of things to remember. Open the repo in VS Code, accept the two recommended extensions, then run `00-setup` first and the demo acts in the order they are numbered, which is demos 1, 4, 3, 2, 5.
+The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo/`](.demo), one per demo, so a live run is a list of steps rather than a set of things to remember. Open the repo in VS Code, accept the two recommended extensions, then run the acts in the order they are numbered. `00-setup` goes first, before you present.
 
 | Act | Demo |
 | --- | --- |
 | [`00-setup.yaml`](.demo/00-setup.yaml) | Starts the app and the log follow, and opens both logins. Run it before you present. |
-| [`01-demo1-chaining.yaml`](.demo/01-demo1-chaining.yaml) | Demo 1, chaining |
-| [`02-demo4-crash.yaml`](.demo/02-demo4-crash.yaml) | Demo 4, crash and recover |
-| [`03-demo3-human.yaml`](.demo/03-demo3-human.yaml) | Demo 3, human in the loop |
-| [`04-demo2-fanout.yaml`](.demo/04-demo2-fanout.yaml) | Demo 2, fan-out |
-| [`05-demo5-multiapp.yaml`](.demo/05-demo5-multiapp.yaml) | Demo 5, multi-app |
-| [`06-reset.yaml`](.demo/06-reset.yaml) | Stops the app and the log follow, and leaves the AppHost folder. Run it after the demos. |
+| [`01-intro.yaml`](.demo/01-intro.yaml) | The opening: the problem, why durable execution, and what the demos show |
+| [`02-demo1-chaining.yaml`](.demo/02-demo1-chaining.yaml) | Demo 1, chaining |
+| [`03-demo2-fanout.yaml`](.demo/03-demo2-fanout.yaml) | Demo 2, fan-out |
+| [`04-demo3-human.yaml`](.demo/04-demo3-human.yaml) | Demo 3, human in the loop |
+| [`05-demo4-crash.yaml`](.demo/05-demo4-crash.yaml) | Demo 4, crash and recover |
+| [`06-demo5-multiapp.yaml`](.demo/06-demo5-multiapp.yaml) | Demo 5, multi-app |
+| [`07-closing.yaml`](.demo/07-closing.yaml) | The closing: workflow versioning, and where to go next |
+| [`08-reset.yaml`](.demo/08-reset.yaml) | Stops the app and the log follow, and leaves the AppHost folder. Run it after the demos. |
 
 **DemoTime does not send the requests.** Each act opens the right file in [`http/`](http), and you click REST Client's Send Request link above the request. The files are short and nothing is highlighted, so the whole file stays readable. A scene whose title starts with SEND is waiting for you.
 
@@ -150,7 +152,7 @@ The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo
 
 **Every demo ends in the Diagrid console.** The last scene of each act opens that demo's workflow in the console, so the run you just drove is also visible on the managed side. Demo 1 opens on the apps page and demo 5 closes on the list of workflow names. These are live pages, which is why `00-setup` opens the console at the end for you to log in first. One thing they will not show: activity inputs and outputs are withheld at the organization's data-sharing level, so demo 5's proof, the officer's name, stays in the `navigation` log and the `course` field.
 
-**The acts have not been rehearsed.** They were written and checked without running DemoTime itself: every request in `http/` was sent against the live app, every `aspire` command in an act was run, and [`scripts/validate-acts.py`](scripts/validate-acts.py) checked that each act parses, uses real DemoTime actions, avoids anything macOS-only, and that every file an act points at exists. What none of that proves is that the acts behave in the editor. [`docs/rehearsal.md`](docs/rehearsal.md) is the pass that would prove it.
+**The demo scenes have been run; the slides have not.** Marc drove the demo acts by hand from 1 December. The slide scenes that were added in front of them are new and unrehearsed. Beyond that: every request in `http/` was sent against the live app, every `aspire` command in an act was run, and [`scripts/validate-acts.py`](scripts/validate-acts.py) checked that each act parses, uses real DemoTime actions, avoids anything macOS-only, and that every file an act points at exists. What none of that proves is that the acts behave in the editor. [`docs/rehearsal.md`](docs/rehearsal.md) is the pass that would prove it.
 
 ## Good to know
 
