@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
@@ -75,7 +76,7 @@ public sealed class AppFixture : IAsyncLifetime
     public DistributedApplication App =>
         _app ?? throw new InvalidOperationException("The AppHost is not running. Is DAPR_E2E_ENABLED set?");
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         if (!Enabled)
         {
@@ -132,7 +133,7 @@ public sealed class AppFixture : IAsyncLifetime
         }
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         _engineering?.Dispose();
         _engineering = null;
@@ -475,10 +476,18 @@ public sealed class DemoCollection : ICollectionFixture<AppFixture>
 /// <summary>
 ///     A <see cref="FactAttribute" /> that skips itself when <see cref="AppFixture.Enabled" /> is false.
 ///     Review Focus 3: a fresh clone with no Docker and no <c>dapr init</c> gets a green run with skips.
+///     <para>
+///         The caller-info parameters are what xunit v3 wants of a <see cref="FactAttribute" /> subclass
+///         (xUnit3003): v3 carries a test's source file and line on the attribute itself, and a subclass
+///         that does not pass them through leaves every test it marks without source information.
+///     </para>
 /// </summary>
 public sealed class E2EFactAttribute : FactAttribute
 {
-    public E2EFactAttribute()
+    public E2EFactAttribute(
+        [CallerFilePath] string? sourceFilePath = null,
+        [CallerLineNumber] int sourceLineNumber = -1)
+        : base(sourceFilePath, sourceLineNumber)
     {
         if (!AppFixture.Enabled)
         {
