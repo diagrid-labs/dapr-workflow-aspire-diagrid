@@ -28,8 +28,8 @@ scenes:
         insertTypingMode: instant
   - title: The same run finished, with no new request
     moves:
-      - action: open
-        path: http/demo4-crash.http
+      - action: showInfoMessage
+        message: Send the GET below the restart note. Same instanceId, no new request, COMPLETED about 10 to 15 seconds after the app came back.
   - title: The same run, crash and resume, in the Diagrid console
     moves:
       - action: openWebsite

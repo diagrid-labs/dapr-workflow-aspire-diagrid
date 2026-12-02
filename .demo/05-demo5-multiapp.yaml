@@ -30,8 +30,8 @@ scenes:
 
   - title: SEND THE GET - Ensign Varga plotted it, from Navigation
     moves:
-      - action: open
-        path: http/demo5-multiapp.http
+      - action: showInfoMessage
+        message: Send the GET. The course field names Ensign Varga, who works in navigation, so that activity did not run in engineering.
 
   - title: The cross-app run in the Diagrid console
     moves:

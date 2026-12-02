@@ -30,8 +30,8 @@ scenes:
 
   - title: SEND THE GET - one verdict from four reports
     moves:
-      - action: open
-        path: http/demo2-fanout.http
+      - action: showInfoMessage
+        message: Send the GET. One GO verdict, folded back from the four subsystem reports.
 
   - title: Four checks at once, in the Diagrid console
     moves:
