@@ -1,4 +1,5 @@
 {
+    "demoTime.customTheme": ".demo/slides/theme.css",
     "demoTime.defaultFileType": "yaml",
     "demoTime.highlightBlur": 2,
     "demoTime.presentationViewToggles": [
