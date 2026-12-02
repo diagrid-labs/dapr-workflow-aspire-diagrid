@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 using Xunit.Abstractions;
 
 namespace MeridianJump.Tests.EndToEnd;
@@ -18,6 +19,14 @@ public class DemoTests(AppFixture app, ITestOutputHelper output)
     private static readonly TimeSpan JumpTimeout = TimeSpan.FromSeconds(90);
 
     /// <summary>
+    ///     Demo 1's four activities sleep 2, 6, 3 and 2 seconds, so one after the other they cannot finish
+    ///     in under 13 and all four at once cannot take more than about 6. 11 sits below the floor of the
+    ///     chain and above the ceiling of a fan-out, so no machine can be slow enough to fail this and no
+    ///     parallelised JumpWorkflow can pass it.
+    /// </summary>
+    private static readonly TimeSpan ChainFloor = TimeSpan.FromSeconds(11);
+
+    /// <summary>
     ///     Demo 2's fan-out: four checks of 6, 4, 3 and 2 seconds plus a 1 second summary. About 7 seconds
     ///     in parallel, about 16 one after the other. 12 is clear of the first and under the second, so a
     ///     fan-out that quietly became a loop fails here.
@@ -25,27 +34,39 @@ public class DemoTests(AppFixture app, ITestOutputHelper output)
     private static readonly TimeSpan FanOutBudget = TimeSpan.FromSeconds(12);
 
     /// <summary>
-    ///     Demo 3 plots the course (2 seconds) before it parks on the external event. The run reports
-    ///     RUNNING from the moment it is scheduled, so RUNNING alone does not mean "waiting"; give the plot
-    ///     time to finish before raising the event.
+    ///     How long to leave a raised authorisation before deciding it never landed. The run reports RUNNING
+    ///     from the moment it is scheduled, and the workflow plots the course for 2 seconds before it parks
+    ///     on the event, so an event raised at once can arrive before there is anything waiting for it. An
+    ///     authorisation that did land has the run COMPLETED well inside this: the approve path engages the
+    ///     jump in 2 seconds and the refusal path aborts immediately.
     /// </summary>
-    private static readonly TimeSpan ParkDelay = TimeSpan.FromSeconds(4);
+    private static readonly TimeSpan AuthorizationSettles = TimeSpan.FromSeconds(5);
 
-    // Mutation: swap two CallActivityAsync lines in JumpWorkflow, or drop one, and the order below fails.
+    // The strings alone cannot tell chaining from fan-out: JumpWorkflow joins them in source order and each
+    // activity returns a constant, so a parallelised workflow produces a byte-identical status. The time
+    // bound is what pins the chaining. Mutation: run the four activities under a Task.WhenAll, and the run
+    // finishes in about 6 seconds instead of 13.
     [E2EFact]
     public async Task Demo1_chains_four_activities_in_order()
     {
         var instanceId = await app.ScheduleAsync("/jumps");
-
+        var elapsed = Stopwatch.StartNew();
         var run = await app.WaitForStatusAsync(instanceId, "COMPLETED", JumpTimeout);
+        elapsed.Stop();
 
-        var output = AppFixture.Field(run, "output");
+        output.WriteLine($"The jump took {elapsed.Elapsed.TotalSeconds:F1} seconds (floor {ChainFloor.TotalSeconds:F0}).");
+
+        var jump = AppFixture.Field(run, "output");
         AssertInOrder(
-            AppFixture.Text(output, "status"),
+            AppFixture.Text(jump, "status"),
             "Course Vesper Reach-4821.3 laid in",
             "Warp core charged to 100%",
             "Sensor array aligned",
             "Jump complete");
+
+        Assert.True(
+            elapsed.Elapsed > ChainFloor,
+            $"The jump took {elapsed.Elapsed.TotalSeconds:F1} seconds. Four activities one after the other take at least 13; the same four at once take about 6. Under {ChainFloor.TotalSeconds:F0} means they are no longer chained.");
     }
 
     // Mutation: await each check as it is scheduled instead of collecting them first, and the elapsed time
@@ -53,8 +74,10 @@ public class DemoTests(AppFixture app, ITestOutputHelper output)
     [E2EFact]
     public async Task Demo2_runs_four_checks_at_once_not_one_after_another()
     {
-        var elapsed = Stopwatch.StartNew();
+        // Started after the POST, not before it: ScheduleAsync retries while the app finds its sidecar, and
+        // that warm-up would otherwise eat the headroom under the budget.
         var instanceId = await app.ScheduleAsync("/prejump-checks");
+        var elapsed = Stopwatch.StartNew();
         var run = await app.WaitForStatusAsync(instanceId, "COMPLETED", JumpTimeout);
         elapsed.Stop();
 
@@ -81,16 +104,13 @@ public class DemoTests(AppFixture app, ITestOutputHelper output)
     {
         var instanceId = await app.ScheduleAsync("/jumps/authorized");
         await app.WaitForStatusAsync(instanceId, "RUNNING", JumpTimeout);
-        await Task.Delay(ParkDelay);
-
-        using var response = await app.Engineering.PostAsync($"/jumps/{instanceId}/authorize", content: null);
-        response.EnsureSuccessStatusCode();
+        await AuthorizeAsync(instanceId, query: "");
 
         var run = await app.WaitForStatusAsync(instanceId, "COMPLETED", JumpTimeout);
 
-        var output = AppFixture.Field(run, "output");
-        Assert.Equal("Approved", AppFixture.Text(output, "outcome"));
-        Assert.Contains("Ilsa Varn", AppFixture.Text(output, "detail"), StringComparison.Ordinal);
+        var jump = AppFixture.Field(run, "output");
+        Assert.Equal("Approved", AppFixture.Text(jump, "outcome"));
+        Assert.Contains("Ilsa Varn", AppFixture.Text(jump, "detail"), StringComparison.Ordinal);
     }
 
     // The two minute timeout path is deliberately not tested: too slow for CI, and the abort activity it
@@ -101,16 +121,13 @@ public class DemoTests(AppFixture app, ITestOutputHelper output)
     {
         var instanceId = await app.ScheduleAsync("/jumps/authorized");
         await app.WaitForStatusAsync(instanceId, "RUNNING", JumpTimeout);
-        await Task.Delay(ParkDelay);
-
-        using var response = await app.Engineering.PostAsync($"/jumps/{instanceId}/authorize?approved=false", content: null);
-        response.EnsureSuccessStatusCode();
+        await AuthorizeAsync(instanceId, query: "?approved=false");
 
         var run = await app.WaitForStatusAsync(instanceId, "COMPLETED", JumpTimeout);
 
-        var output = AppFixture.Field(run, "output");
-        Assert.Equal("Refused", AppFixture.Text(output, "outcome"));
-        Assert.Contains("refused the jump", AppFixture.Text(output, "detail"), StringComparison.Ordinal);
+        var jump = AppFixture.Field(run, "output");
+        Assert.Equal("Refused", AppFixture.Text(jump, "outcome"));
+        Assert.Contains("refused the jump", AppFixture.Text(jump, "detail"), StringComparison.Ordinal);
     }
 
     // Ensign Varga works in navigation and Lieutenant Commander Okafor in engineering, so the name in the
@@ -124,10 +141,39 @@ public class DemoTests(AppFixture app, ITestOutputHelper output)
 
         var run = await app.WaitForStatusAsync(instanceId, "COMPLETED", JumpTimeout);
 
-        var output = AppFixture.Field(run, "output");
+        var jump = AppFixture.Field(run, "output");
         Assert.Equal(
             "Ensign Varga's course Vesper Reach-4821.3 laid in from Navigation",
-            AppFixture.Text(output, "course"));
+            AppFixture.Text(jump, "course"));
+    }
+
+    /// <summary>
+    ///     Raises the captain's decision, and raises it again if the run has not moved. A first attempt can
+    ///     reach the instance before it parks on the event; a second one cannot, because by then the course
+    ///     has been plotted. Raising twice is harmless: the endpoint answers 409 once the run has finished,
+    ///     and the workflow is past its one wait either way.
+    /// </summary>
+    private async Task AuthorizeAsync(string instanceId, string query)
+    {
+        using (var first = await app.Engineering.PostAsync($"/jumps/{instanceId}/authorize{query}", content: null))
+        {
+            first.EnsureSuccessStatusCode();
+        }
+
+        await Task.Delay(AuthorizationSettles);
+
+        if (await app.StatusAsync(instanceId) != "RUNNING")
+        {
+            return;
+        }
+
+        output.WriteLine($"The first authorisation did not take; raising it again after {AuthorizationSettles.TotalSeconds:F0} seconds.");
+
+        using var again = await app.Engineering.PostAsync($"/jumps/{instanceId}/authorize{query}", content: null);
+        if (again.StatusCode != HttpStatusCode.Conflict)
+        {
+            again.EnsureSuccessStatusCode();
+        }
     }
 
     /// <param name="expected">The fragments, in the order they have to appear in <paramref name="text" />.</param>

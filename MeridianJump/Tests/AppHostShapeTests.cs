@@ -138,6 +138,22 @@ public class AppHostShapeTests
         }
     }
 
+    // The ports are in the http/ files, in docs/demo-*.md and in the presenter's muscle memory, so they are
+    // part of the demo rather than an implementation detail. Asserted here, on the declaration, because the
+    // end-to-end tests run under a testing host that hands out a port of its own and so cannot see these.
+    // Mutation: change either port, or drop the explicit port and let Aspire allocate one.
+    [Fact]
+    public void The_apps_declare_the_ports_the_demos_are_presented_on()
+    {
+        var (_, engineering, navigation) = Build(false);
+
+        foreach (var (project, port) in new[] { (engineering, 5301), (navigation, 5302) })
+        {
+            var endpoint = Assert.Single(project.Resource.Annotations.OfType<EndpointAnnotation>(), e => e.Name == "api");
+            Assert.Equal(port, endpoint.Port);
+        }
+    }
+
     // --resources-path replaces ~/.dapr/components rather than adding to it, so this file is the only component
     // the sidecar loads and it has to be complete on its own. Mutation: drop actorStateStore, rename the
     // component, or point ResourcesPaths somewhere else.

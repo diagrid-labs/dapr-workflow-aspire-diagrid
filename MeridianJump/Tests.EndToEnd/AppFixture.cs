@@ -1,11 +1,14 @@
+using System.Net;
 using System.Net.Http.Json;
-using System.Net.NetworkInformation;
 using System.Text.Json;
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
 using Diagrid.Aspire.Hosting;
 using MeridianJump.AppHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MeridianJump.Tests.EndToEnd;
 
@@ -14,19 +17,21 @@ namespace MeridianJump.Tests.EndToEnd;
 ///     source Dapr: the engineering and navigation apps, their daprd sidecars and the Redis state store that
 ///     <c>dapr init</c> stands up. Nothing here touches Diagrid.
 ///     <para>
-///         The fixture is a collection fixture on purpose. Both apps bind fixed ports (5301 and 5302), so a
-///         second AppHost started alongside this one would fail to bind. Every test class that drives the
-///         demos joins <see cref="DemoCollection" /> and shares this one instance.
+///         The fixture is a collection fixture on purpose. Starting an AppHost is the expensive part of a
+///         run, and demo 4 stops and starts a resource of it, which no other test can be running against.
+///         Every test class that drives the demos joins <see cref="DemoCollection" /> and shares this one
+///         instance.
+///     </para>
+///     <para>
+///         The AppHost declares 5301 and 5302, but the testing builder hands out a port of its own, so
+///         nothing here assumes a port number. <see cref="Engineering" /> is built from the endpoint the
+///         running application resolved. That keeps the suite runnable while an `aspire run` holds 5301, and
+///         keeps it from ever driving an app this fixture did not start. The declared numbers are asserted
+///         in the AppHost shape tests, where it costs no process to do it.
 ///     </para>
 /// </summary>
 public sealed class AppFixture : IAsyncLifetime
 {
-    /// <summary>The port <see cref="DemoWiring" /> pins for the engineering app, and the one the http/ files use.</summary>
-    public const int EngineeringPort = 5301;
-
-    /// <inheritdoc cref="EngineeringPort" />
-    public const int NavigationPort = 5302;
-
     public const string SkipReason =
         "Set DAPR_E2E_ENABLED to run the end-to-end demos. They need Docker and `dapr init`.";
 
@@ -47,6 +52,8 @@ public sealed class AppFixture : IAsyncLifetime
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(250);
 
     private DistributedApplication? _app;
+    private HttpClient? _engineering;
+    private ResourceLogSink? _logs;
 
     /// <summary>
     ///     The gate. Unset means a machine with no Docker and no <c>dapr init</c>, where every test in the
@@ -54,12 +61,12 @@ public sealed class AppFixture : IAsyncLifetime
     /// </summary>
     public static bool Enabled => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DAPR_E2E_ENABLED"));
 
-    /// <summary>The engineering app's HTTP API: every demo is driven through it.</summary>
-    public HttpClient Engineering { get; } = new()
-    {
-        BaseAddress = new Uri($"http://localhost:{EngineeringPort}"),
-        Timeout = TimeSpan.FromSeconds(30),
-    };
+    /// <summary>
+    ///     The engineering app's HTTP API: every demo is driven through it. Its base address comes from the
+    ///     endpoint the running application resolved, so it can only ever reach the app this fixture started.
+    /// </summary>
+    public HttpClient Engineering =>
+        _engineering ?? throw new InvalidOperationException("The AppHost is not running. Is DAPR_E2E_ENABLED set?");
 
     /// <summary>The running application, for tests that drive resources rather than HTTP (demo 4 stops and starts the app).</summary>
     public DistributedApplication App =>
@@ -72,24 +79,17 @@ public sealed class AppFixture : IAsyncLifetime
             return;
         }
 
-        RequireFreePort(EngineeringPort);
-        RequireFreePort(NavigationPort);
-
         using var cts = new CancellationTokenSource(StartupTimeout);
 
         try
         {
-            // Both switches travel as command line arguments, because that is the one channel that reaches
-            // the AppHost's own configuration. Setting them on the HostApplicationBuilderSettings handed to
+            // The switch travels as a command line argument, because that is the one channel that reaches
+            // the AppHost's own configuration. Setting it on the HostApplicationBuilderSettings handed to
             // the configureBuilder overload does not: the AppHost read USE_DIAGRID back as null and wired
-            // Diagrid. Arguments also keep the switch out of the environment, so a run cannot leave
-            // USE_DIAGRID behind for anything else on the machine.
-            //
-            // DcpPublisher:RandomizePorts is off because the testing builder turns it on, and a random port
-            // would not be the 5301 that DemoWiring pins, the http/ files call and Engineering below talks
-            // to. With it off the endpoints come up on 5301 and 5302, exactly as `aspire run` gives them.
+            // Diagrid. The command line provider is also added last, so this outranks an ambient USE_DIAGRID
+            // environment variable on a developer machine or a CI runner, and leaves nothing behind.
             var builder = await DistributedApplicationTestingBuilder.CreateAsync<Program>(
-                ["--USE_DIAGRID=false", "--DcpPublisher:RandomizePorts=false"],
+                ["--USE_DIAGRID=false"],
                 cts.Token);
 
             // The switch is load-bearing twice over: these tests assert open source Dapr behaviour, and a run
@@ -100,6 +100,11 @@ public sealed class AppFixture : IAsyncLifetime
                     "USE_DIAGRID=false did not reach the AppHost: the model holds a Diagrid project. These tests run against open source Dapr only.");
             }
 
+            // Registered before the application is built, so the sink has every resource's output from the
+            // first line. Demo 4 needs lines from before the point it restarts the app.
+            _logs = new ResourceLogSink();
+            builder.Services.AddSingleton<ILoggerProvider>(new ResourceLogProvider(_logs));
+
             _app = await builder.BuildAsync(cts.Token);
             await _app.StartAsync(cts.Token);
 
@@ -109,11 +114,11 @@ public sealed class AppFixture : IAsyncLifetime
                     appId, WaitBehavior.StopOnResourceUnavailable, cts.Token);
             }
 
-            // The ports are asserted rather than assumed: RandomizePorts above is the only thing keeping
-            // them at 5301 and 5302, and a silent change there would show up as a connection refused in
-            // every test instead of here.
-            RequireEndpointPort(DemoWiring.EngineeringAppId, EngineeringPort);
-            RequireEndpointPort(DemoWiring.NavigationAppId, NavigationPort);
+            _engineering = new HttpClient
+            {
+                BaseAddress = _app.GetEndpoint(DemoWiring.EngineeringAppId, "api"),
+                Timeout = TimeSpan.FromSeconds(30),
+            };
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
@@ -124,15 +129,17 @@ public sealed class AppFixture : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        Engineering.Dispose();
+        _engineering?.Dispose();
+        _engineering = null;
+        _logs = null;
 
         if (_app is null)
         {
             return;
         }
 
-        // Ports 5301 and 5302 have to be free again when the run ends, so the stop is awaited rather than
-        // left to the process exiting.
+        // The ports and the sidecars have to be released when the run ends, so the stop is awaited rather
+        // than left to the process exiting.
         using var cts = new CancellationTokenSource(ShutdownTimeout);
         try
         {
@@ -206,9 +213,7 @@ public sealed class AppFixture : IAsyncLifetime
         {
             try
             {
-                var body = await Engineering.GetStringAsync($"/jumps/{instanceId}");
-                using var document = JsonDocument.Parse(body);
-                var run = document.RootElement.Clone();
+                var (run, body) = await ReadRunAsync(instanceId);
                 seen = Field(run, "status").GetString() ?? "(no status)";
 
                 if (string.Equals(seen, expected, StringComparison.OrdinalIgnoreCase))
@@ -237,6 +242,45 @@ public sealed class AppFixture : IAsyncLifetime
         }
     }
 
+    /// <summary>Reads the run's current status once, without polling.</summary>
+    public async Task<string> StatusAsync(string instanceId)
+    {
+        var (run, _) = await ReadRunAsync(instanceId);
+        return Field(run, "status").GetString() ?? "(no status)";
+    }
+
+    /// <summary>
+    ///     One <c>GET /jumps/{id}</c>. A 404 means a wrong or purged instance id and will never come good,
+    ///     so it throws straight away rather than being mistaken for the app not answering. A connection
+    ///     failure is left to the caller to retry: demo 4 stops the app on purpose, and polling across that
+    ///     gap is the point.
+    /// </summary>
+    private async Task<(JsonElement Run, string Body)> ReadRunAsync(string instanceId)
+    {
+        using var response = await Engineering.GetAsync($"/jumps/{instanceId}");
+        var body = await response.Content.ReadAsStringAsync();
+
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            throw new InvalidOperationException(
+                $"The engineering app has no jump '{instanceId}'. Response: {body}");
+        }
+
+        response.EnsureSuccessStatusCode();
+
+        using var document = JsonDocument.Parse(body);
+        return (document.RootElement.Clone(), body);
+    }
+
+    /// <summary>
+    ///     Opens a watch on a resource's console output. Demo 4's proof is in the logs rather than in the
+    ///     API output, and its restart has to land inside a particular activity, so the watch has to be
+    ///     opened before the jump is scheduled: a watch reads from where it was opened.
+    /// </summary>
+    public LogWatch WatchLogs(string resourceName)
+        => new(_logs ?? throw new InvalidOperationException("The AppHost is not running. Is DAPR_E2E_ENABLED set?"),
+               resourceName);
+
     /// <summary>
     ///     Reads a property without caring about its casing, so a serializer that stops using camelCase
     ///     shows up as a failed assertion on the value rather than a missing property here.
@@ -259,28 +303,131 @@ public sealed class AppFixture : IAsyncLifetime
         => Field(element, name).GetString()
            ?? throw new InvalidOperationException($"'{name}' in {element} is not a string.");
 
-    /// <summary>Checks that a resource's "api" endpoint really came up on the port the demos use.</summary>
-    private void RequireEndpointPort(string appId, int expected)
+}
+
+/// <summary>
+///     A bookmark into one resource's console output: the lines it has written since the watch was opened.
+///     <para>
+///         Opening a watch is free and starts nothing, because <see cref="ResourceLogSink" /> has been
+///         collecting since the AppHost was built. A watch opened after a restart can still only see from
+///         where it was opened, which is why demo 4 opens its watch before scheduling the jump.
+///     </para>
+/// </summary>
+public sealed class LogWatch
+{
+    private readonly ResourceLogSink _sink;
+    private readonly int _from;
+
+    internal LogWatch(ResourceLogSink sink, string resourceName)
     {
-        var endpoint = App.GetEndpoint(appId, "api");
-        if (endpoint.Port != expected)
+        _sink = sink;
+        ResourceName = resourceName;
+        _from = sink.Count(resourceName);
+    }
+
+    public string ResourceName { get; }
+
+    /// <summary>A snapshot of the lines written since this watch was opened. Safe to read at any time.</summary>
+    public IReadOnlyList<string> Lines => _sink.Since(ResourceName, _from);
+
+    public bool Contains(string fragment)
+        => Lines.Any(line => line.Contains(fragment, StringComparison.Ordinal));
+
+    /// <summary>
+    ///     Waits for a line containing <paramref name="fragment" />. Returns false on timeout rather than
+    ///     throwing, so a caller can say what the absence meant.
+    /// </summary>
+    public async Task<bool> WaitForAsync(string fragment, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+
+        while (!Contains(fragment))
         {
-            throw new InvalidOperationException(
-                $"The {appId} app is listening on {endpoint}, not port {expected}. The http/ files and these tests both call {expected}; check that DCP port randomisation is still off.");
+            if (DateTime.UtcNow >= deadline)
+            {
+                return false;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(100));
+        }
+
+        return true;
+    }
+}
+
+/// <summary>
+///     Collects every resource's console output, keyed by resource name.
+///     <para>
+///         The obvious source for this is <see cref="ResourceLoggerService" />, and it does not work here:
+///         under the testing host both <c>WatchAsync</c> and <c>GetAllAsync</c> returned nothing for
+///         "engineering" while a jump was running and writing. The same lines do reach the AppHost's logging
+///         pipeline, under the category <c>AppHost.Resources.&lt;resource&gt;</c>, which is where this reads
+///         them from. Collecting from the moment the AppHost is built also means a watch opened later, or
+///         after a restart, has a complete stream behind it.
+///     </para>
+/// </summary>
+public sealed class ResourceLogSink
+{
+    internal const string CategoryPrefix = "AppHost.Resources.";
+
+    private readonly Dictionary<string, List<string>> _byResource = new(StringComparer.OrdinalIgnoreCase);
+
+    internal void Add(string resourceName, string line)
+    {
+        lock (_byResource)
+        {
+            if (!_byResource.TryGetValue(resourceName, out var lines))
+            {
+                _byResource[resourceName] = lines = [];
+            }
+
+            lines.Add(line);
         }
     }
 
-    /// <summary>
-    ///     Review Focus 4. The AppHost pins 5301 and 5302, so a leftover `aspire run` makes the start fail in
-    ///     a way that reads as a broken test. Name the port and the likely cause instead.
-    /// </summary>
-    private static void RequireFreePort(int port)
+    internal int Count(string resourceName)
     {
-        if (IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(endpoint => endpoint.Port == port))
+        lock (_byResource)
         {
-            throw new InvalidOperationException(
-                $"Port {port} is already taken, and the AppHost pins it. An `aspire run` of MeridianJump is probably still going: stop it and run the tests again.");
+            return _byResource.TryGetValue(resourceName, out var lines) ? lines.Count : 0;
         }
+    }
+
+    internal IReadOnlyList<string> Since(string resourceName, int from)
+    {
+        lock (_byResource)
+        {
+            if (!_byResource.TryGetValue(resourceName, out var lines) || from >= lines.Count)
+            {
+                return [];
+            }
+
+            return lines.GetRange(from, lines.Count - from);
+        }
+    }
+}
+
+/// <summary>Feeds <see cref="ResourceLogSink" /> from the AppHost's own logging pipeline.</summary>
+internal sealed class ResourceLogProvider(ResourceLogSink sink) : ILoggerProvider
+{
+    public ILogger CreateLogger(string categoryName)
+        => categoryName.StartsWith(ResourceLogSink.CategoryPrefix, StringComparison.Ordinal)
+            ? new SinkLogger(sink, categoryName[ResourceLogSink.CategoryPrefix.Length..])
+            : NullLogger.Instance;
+
+    public void Dispose()
+    {
+    }
+
+    private sealed class SinkLogger(ResourceLogSink sink, string resourceName) : ILogger
+    {
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+                                Func<TState, Exception?, string> formatter)
+            => sink.Add(resourceName, formatter(state, exception));
     }
 }
 
