@@ -18,8 +18,8 @@ flowchart LR
     P -.->|course| C
 
     classDef default stroke:#41bd9b,stroke-width:1px
-    style NAV fill:none,stroke:#F0C75E,stroke-width:1px
-    style ENG fill:none,stroke:#F0C75E,stroke-width:1px
+    style NAV fill:none,stroke:#F0C75E,stroke-width:1px,rx:12,ry:12
+    style ENG fill:none,stroke:#F0C75E,stroke-width:1px,rx:12,ry:12
     linkStyle default stroke:#41bd9b,stroke-width:1px
 ```
 
