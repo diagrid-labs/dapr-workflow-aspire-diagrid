@@ -11,6 +11,7 @@ The story is a starship called Meridian. A jump to a new destination is a workfl
 | 3. Human in the loop | The workflow waits for an approval | `AuthorizedJumpWorkflow` | [docs/demo-3-human-in-the-loop.md](docs/demo-3-human-in-the-loop.md) |
 | 4. Crash and recover | Stop the app mid-run, start it again, and the run finishes | `JumpWorkflow` | [docs/demo-4-crash-and-recover.md](docs/demo-4-crash-and-recover.md) |
 | 5. Multi-app | One activity runs in a different app | `MultiAppJumpWorkflow` | [docs/demo-5-multi-app.md](docs/demo-5-multi-app.md) |
+| 6. Access policies | One cross-app call allowed, one refused. Needs Diagrid | `RestrictedScanWorkflow` | [docs/demo-6-access-policies.md](docs/demo-6-access-policies.md) |
 
 ## How it fits together
 
@@ -143,8 +144,9 @@ The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo
 | [`04-demo3-human.yaml`](.demo/04-demo3-human.yaml) | Demo 3, human in the loop |
 | [`05-demo4-crash.yaml`](.demo/05-demo4-crash.yaml) | Demo 4, crash and recover |
 | [`06-demo5-multiapp.yaml`](.demo/06-demo5-multiapp.yaml) | Demo 5, multi-app |
-| [`07-closing.yaml`](.demo/07-closing.yaml) | The closing: workflow versioning, and where to go next |
-| [`08-reset.yaml`](.demo/08-reset.yaml) | Stops the app and the log follow, and leaves the AppHost folder. Run it after the demos. |
+| [`07-demo6-access-policies.yaml`](.demo/07-demo6-access-policies.yaml) | Demo 6, access policies. Diagrid only |
+| [`08-closing.yaml`](.demo/08-closing.yaml) | The closing: workflow versioning, and where to go next |
+| [`09-reset.yaml`](.demo/09-reset.yaml) | Stops the app and the log follow, and leaves the AppHost folder. Run it after the demos. |
 
 **DemoTime does not send the requests.** Each act opens the right file in [`http/`](http), and you click REST Client's Send Request link above the request. The files are short and nothing is highlighted, so the whole file stays readable. A scene whose title starts with SEND is waiting for you.
 
