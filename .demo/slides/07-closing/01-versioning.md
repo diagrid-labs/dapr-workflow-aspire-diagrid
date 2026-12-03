@@ -11,6 +11,7 @@ against the code you deployed this morning.
 *Today: V1 running against its own history*
 
 ```mermaid
+%%{init: {'theme':'dark'}}%%
 flowchart LR
     ENG(engineering<br/>V1) <--> ENGINE(Workflow engine)
     ENGINE <--> STATE[(Run history<br/>V1)]
@@ -22,6 +23,7 @@ flowchart LR
 *After deploying V2, with runs still in flight*
 
 ```mermaid
+%%{init: {'theme':'dark'}}%%
 flowchart LR
     ENG(engineering<br/>V2) <--> ENGINE(Workflow engine)
     ENGINE <--> STATE[(Run history<br/>V1)]

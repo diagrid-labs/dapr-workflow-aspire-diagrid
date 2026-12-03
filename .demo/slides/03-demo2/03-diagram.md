@@ -6,6 +6,7 @@ layout: default
 # PreJumpChecksWorkflow
 
 ```mermaid
+%%{init: {'theme':'dark'}}%%
 flowchart LR
     S(Start) --> W(WarpCore)
     S --> L(LifeSupport)

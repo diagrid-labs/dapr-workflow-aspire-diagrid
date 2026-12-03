@@ -6,6 +6,7 @@ layout: default
 # JumpWorkflow
 
 ```mermaid
+%%{init: {'theme':'dark'}}%%
 flowchart LR
     A(PlotCourse) --> B(ChargeWarpCore) --> C(AlignSensorArray) --> D(EngageJump)
 

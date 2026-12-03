@@ -6,6 +6,7 @@ layout: default
 # How it works
 
 ```mermaid
+%%{init: {'theme':'dark'}}%%
 flowchart LR
     APP(Your app<br/>workflow code) <--> ENGINE(Workflow engine)
     ENGINE <--> STATE[(State)]

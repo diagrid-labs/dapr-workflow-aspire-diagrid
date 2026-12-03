@@ -6,6 +6,7 @@ layout: default
 # AuthorizedJumpWorkflow
 
 ```mermaid
+%%{init: {'theme':'dark'}}%%
 flowchart LR
     P(PlotCourse) --> R(RequestAuthorization) --> W{{Wait for the captain<br/>durable timer, 2 minutes}}
     W -->|approved| E(EngageJump)

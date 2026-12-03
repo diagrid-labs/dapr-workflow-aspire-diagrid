@@ -6,6 +6,7 @@ layout: default
 # What the restart proves
 
 ```mermaid
+%%{init: {'theme':'dark'}}%%
 sequenceDiagram
     participant You
     participant App as engineering
