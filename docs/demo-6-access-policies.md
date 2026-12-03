@@ -25,17 +25,19 @@ one is calling. What the policy can tell apart is the activity they target.
 
 The `scopes` field is the other thing to point at. It names `navigation` alone. Left empty, the
 policy would apply to every app in the project, and since it is default-deny it would refuse every
-activity call in every demo.
+activity call this one rule does not permit, across every demo.
 
 ## Before you start
 
 1. Apply the policy:
 
    ```bash
-   diagrid workflow access-policy create navigation-activities -f policies/navigation-activities.yaml --project meridian-jump
+   diagrid apply -f policies/navigation-activities.yaml --project meridian-jump
    ```
 
-   The command needs the name as an argument as well as the file.
+   `apply` is an upsert, so it works whether or not the policy is already there.
+   `diagrid workflow access-policy create` is the alternative, but it errors on a policy that
+   exists.
 
 2. Wait until it is ready:
 
@@ -51,11 +53,25 @@ activity call in every demo.
 
 ## The procedure
 
-Send the requests from [`../http/demo6-access-policies.http`](../http/demo6-access-policies.http).
+Send the requests from [`../http/demo6-access-policies.http`](../http/demo6-access-policies.http),
+or with `curl`. These are written for bash; in Windows PowerShell use `curl.exe`.
 
-1. The allowed call: `POST /jumps/multi-app`, then poll. It completes, and the `course` field names
-   Ensign Varga, so the activity ran in `navigation`.
-2. The refused call: `POST /jumps/restricted-scan`, then poll.
+1. The allowed call:
+
+   ```bash
+   curl -X POST localhost:5301/jumps/multi-app -H 'content-type: application/json' -d '{"destination":"Vesper Reach","stardate":"4821.3"}'
+   ```
+
+   Poll it with `curl localhost:5301/jumps/<instanceId>`. It completes, and the `course` field
+   names Ensign Varga, so the activity ran in `navigation`.
+
+2. The refused call:
+
+   ```bash
+   curl -X POST localhost:5301/jumps/restricted-scan -H 'content-type: application/json' -d '{"destination":"Vesper Reach","stardate":"4821.3"}'
+   ```
+
+   Poll it the same way.
 
 ## What to look for
 

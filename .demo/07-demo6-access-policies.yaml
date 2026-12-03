@@ -25,18 +25,18 @@ scenes:
       - action: unsetPresentationView
       - action: open
         path: policies/navigation-activities.yaml
-  - title: Apply it - press Enter when you have read it out
+  - title: Apply it, if it is not applied already
     moves:
       - action: executeTerminalCommand
-        command: diagrid workflow access-policy create navigation-activities -f policies/navigation-activities.yaml --project meridian-jump
+        command: diagrid apply -f policies/navigation-activities.yaml --project meridian-jump
         terminalId: aspire-cmd
         autoExecute: false
         insertTypingMode: instant
       - action: showInfoMessage
         message: >-
-          The command is typed, not run. Apply the policy before the stream if you would rather not
-          wait: it reports processing before it reports ready, and sending the requests while it is
-          still processing proves nothing either way.
+          Typed, not run. `apply` is an upsert, so pressing Enter is safe whether or not the policy
+          is already there, unlike `create`, which errors on one that exists. Applying it before the
+          stream is still the calmer option: skip this scene if you did.
   - title: SEND THE ALLOWED ONE - Ensign Varga plots the course
     moves:
       - action: open

@@ -21,7 +21,7 @@ None of that proves DemoTime behaves. That is what is left.
 
 Run all ten acts in the order they are numbered, starting with `00-setup`. `01-intro`, `07-demo6-access-policies`, `08-closing` and `09-reset` are the ones nobody has run at all.
 
-Run them with `USE_DIAGRID` unset, so all five demos go against the `meridian-jump` project on Diagrid. That has to happen before this work merges, because CI runs the demos on open source Dapr only and never checks that side.
+Run them with `USE_DIAGRID` unset, so all six demos go against the `meridian-jump` project on Diagrid. That has to happen before this work merges, because CI runs the demos on open source Dapr only and never checks that side.
 
 For each act, the question is the same: does every scene do what its title says? Specifically:
 
@@ -87,7 +87,7 @@ diagrid workflow access-policy delete navigation-activities --project meridian-j
 
 The slide scenes are the new part and nothing automated covers how they look. Three things to watch.
 
-**Every mermaid diagram.** Eight of them, across seven slides: the pattern slide in `01-intro`, one per demo, and **two** on the versioning slide, which is the densest slide in the deck. They were checked by reading them against mermaid's grammar, not by rendering them, because DemoTime is driven through the editor and the renderer could not be reached from the automated checks. A diagram that fails renders an error box on the slide. Look at all eight.
+**Every mermaid diagram.** Nine of them, across eight slides: the pattern slide in `01-intro`, one per demo including demo 6, and **two** on the versioning slide, which is the densest slide in the deck. Demo 6's is the newest and the least looked at. They were checked by reading them against mermaid's grammar, not by rendering them, because DemoTime is driven through the editor and the renderer could not be reached from the automated checks. A diagram that fails renders an error box on the slide. Look at all nine.
 
 **The handover from the last slide to the first demo scene.** Presentation view hides the tabs, the sidebar and the panel. Every act that opens slides hands the editor chrome back at its first demo scene, and `09-reset` does the same before it sends Ctrl+C. If a demo starts with no Send Request lens above the request, or demo 4 cannot reach the `aspire-cmd` terminal, that handover is the reason.
 

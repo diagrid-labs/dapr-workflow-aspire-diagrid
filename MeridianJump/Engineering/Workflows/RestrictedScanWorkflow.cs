@@ -15,7 +15,7 @@ public class RestrictedScanWorkflow : Workflow<JumpOrder, JumpResult>
     public override async Task<JumpResult> RunAsync(WorkflowContext context, JumpOrder order)
     {
         var logger = context.CreateReplaySafeLogger<RestrictedScanWorkflow>();
-        logger.LogInformation("Sector scan of {Destination} requested for stardate {Stardate}, from the navigation app.",
+        logger.LogInformation("Sector scan of {Destination} requested for stardate {Stardate}, from the navigation app's activity.",
             order.Destination, order.Stardate);
 
         var navigation = new WorkflowTaskOptions(TargetAppId: "navigation");

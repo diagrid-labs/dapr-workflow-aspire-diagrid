@@ -15,3 +15,4 @@ plot a course, charge the warp core, align the sensors, engage.
 | 3 | Human in the loop: the run waits for the captain |
 | 4 | Crash and recover: kill the app mid-jump, the run finishes anyway |
 | 5 | Multi-app: one activity runs in a different application |
+| 6 | Access policies: one cross-app call allowed, one refused |

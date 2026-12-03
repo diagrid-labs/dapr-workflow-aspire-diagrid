@@ -2,12 +2,13 @@
 #
 # scopes is NOT empty on purpose. A WorkflowAccessPolicy with no scopes applies to every app in the
 # project, and a policy is default-deny: with no matching rule, the call is refused. Unscoped, this
-# file would refuse every activity call in every demo. Scoped to navigation it cannot reach them,
+# file would refuse every activity call that this one rule does not permit, across every demo.
+# Scoped to navigation it cannot reach them,
 # because demos 1 to 5 schedule their activities inside engineering, which never loads it, and
 # navigation hosts no workflows of its own.
 #
 # Apply it with:
-#   diagrid workflow access-policy create -f policies/navigation-activities.yaml --project meridian-jump
+#   diagrid apply -f policies/navigation-activities.yaml --project meridian-jump
 #
 # The AppHost does not create this. Diagrid.Aspire.Hosting 2.0.0 has no API for policies.
 apiVersion: dapr.io/v1alpha1
