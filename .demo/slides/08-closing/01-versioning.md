@@ -32,7 +32,4 @@ flowchart LR
     linkStyle default stroke:#dc3545,stroke-width:1px
 ```
 
-Reorder the activities and the replay no longer matches what was recorded.
-
-So version the workflow rather than editing it: run V1 and V2 side by side,
-and let the runs that started on V1 finish on V1.
+Breaking changes will cause a mismatch between the workflow state and the new workflow shape that's running.
