@@ -14,15 +14,13 @@ run in. Two applications, two identities, one run.
 flowchart TB
     subgraph APPA[App A]
       direction LR
-      W(Workflow)
-      B(Activity) --> C(Activity)
+      W(Workflow) --> B(Activity) --> C(Activity)
     end
     subgraph APPB[App B]
       direction LR
       A(Activity)
     end
     W -.->|TargetAppId| A
-    A --> B
 
     classDef default stroke:#41bd9b,stroke-width:1px
     style APPA fill:none,stroke:#F0C75E,stroke-width:1px,rx:12,ry:12
