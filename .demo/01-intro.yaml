@@ -1,59 +1,44 @@
 title: 01 - Intro
+description: The opening. Mark presents from here, so the slides carry the argument rather than summarising it. Run 00-setup first, so the application is already up behind the deck.
 version: 3
-description: >-
-  The opening. Mark presents from here, so the slides carry the argument rather than
-  summarising it. Run 00-setup first, so the application is already up behind the deck.
 scenes:
   - title: Title
     moves:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/01-intro/01-title.md
-
   - title: Bio (Marc adds the slide)
-    disabled: true
     moves:
       - action: openSlide
         path: .demo/slides/01-intro/02-bio.md
-
+    disabled: true
   - title: The problem - half-finished work nobody can find
     moves:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/01-intro/03-problem.md
-
   - title: Queues deliver, they do not remember
     moves:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/01-intro/04-queues.md
-
   - title: Durable execution - simpler to manage, resilient by default
     moves:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/01-intro/05-manage.md
-
   - title: How it works
     moves:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/01-intro/06-pattern.md
-
   - title: Where this shows up
     moves:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/01-intro/07-use-cases.md
-
-  - title: Who is allowed to start it
-    moves:
-      - action: setPresentationView
-      - action: openSlide
-        path: .demo/slides/01-intro/08-access-policies.md
-
   - title: The demos - meet the Meridian
     moves:
       - action: setPresentationView
       - action: openSlide
-        path: .demo/slides/01-intro/09-overview.md
+        path: .demo/slides/01-intro/08-overview.md
