@@ -1,9 +1,25 @@
-title: 04 - Demo 4, crash and recover
+title: 05 - Demo 4, crash and recover
 description: Stop the app mid-run and start it again. The workflow carries on from where it stopped. The audience watches the dashboard Console logs page, because it keeps the lines from before the stop. The proof is the course plotted once and the warp core charged twice.
 version: 3
 scenes:
+  - title: Demo 4 - crash and recover
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/05-demo4/01-section.md
+  - title: What the pattern is, and when to reach for it
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/05-demo4/02-explanation.md
+  - title: What the restart proves
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/05-demo4/03-timeline.md
   - title: Open the engineering console in the dashboard
     moves:
+      - action: unsetPresentationView
       - action: openWebsite
         url: http://localhost:15301/consolelogs/resource/engineering
   - title: SEND IT - then watch the console for the warp core line

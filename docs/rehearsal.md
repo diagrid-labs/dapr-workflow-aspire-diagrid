@@ -1,6 +1,6 @@
 # Rehearsing the DemoTime acts
 
-The acts in [`.demo/`](../.demo) have never been run. They were written and checked without opening DemoTime, because the checks were automated and DemoTime is driven through the VS Code editor. This is the pass that finds out whether they work.
+The demo scenes in [`.demo/`](../.demo) have been driven by hand since 1 December. The slide scenes in front of them have not: they were written and checked without opening DemoTime, because the checks are automated and DemoTime is driven through the VS Code editor. This is the pass that finds out whether the whole run works.
 
 Do it on Windows first, then on the Mac.
 
@@ -19,7 +19,7 @@ None of that proves DemoTime behaves. That is what is left.
 
 ## The pass
 
-Run `00-setup` first, then the five demo acts in the order they are numbered.
+Run all nine acts in the order they are numbered, starting with `00-setup`. `01-intro`, `07-closing` and `08-reset` are the ones nobody has run at all.
 
 Run them with `USE_DIAGRID` unset, so all five demos go against the `meridian-jump` project on Diagrid. That has to happen before this work merges, because CI runs the demos on open source Dapr only and never checks that side.
 
@@ -41,7 +41,7 @@ It then opens the dashboard at `http://localhost:15301`. Two things can go wrong
 
 Do not go on until `engineering` and `navigation` both show `Running`.
 
-### `02-demo4-crash`
+### `05-demo4-crash`
 
 This is the act to rehearse properly, and the only one with a timing problem.
 
@@ -51,7 +51,7 @@ Send the POST, watch the console for `Commander Lindqvist brings the warp core u
 
 Afterwards the console should hold the course plotted once and the warp core charged twice, in one scrollback. That is the whole demo. If the page clears on the restart, or the line arrives too late to act on, say so: the fallback is to run `aspire logs engineering -t -f -n 1` in a third terminal as your cue, started before the POST, with the dashboard still being what the audience sees.
 
-### `05-demo5-multiapp`
+### `06-demo5-multiapp`
 
 Worth knowing rather than rehearsing: if `navigation` is stopped, this demo sits at `RUNNING` with `error: null` and nothing says why. Start `navigation` and the same run finishes on its own about 20 seconds later, so a stall mid-demo is recoverable without starting over.
 
@@ -62,6 +62,18 @@ Each demo act now finishes on a Diagrid console page, and demo 1 opens with the 
 Then check the content. Each page should list runs for its workflow, including the one you just drove. Demo 5 closes on the workflow list opened with `?window=all`, which should hold every name the demos ran. An empty page means the console had not caught up when you looked; note how long it took, because that wait happens on camera.
 
 Do not expect the officer's name here. Activity inputs and outputs are withheld at the organization's data-sharing level. If the console does show them, the sharing level was raised and `docs/demo-5-multi-app.md` is out of date.
+
+### The slides
+
+The slide scenes are the new part and nothing automated covers how they look. Three things to watch.
+
+**Every mermaid diagram.** Eight of them, across seven slides: the pattern slide in `01-intro`, one per demo, and **two** on the versioning slide, which is the densest slide in the deck. They were checked by reading them against mermaid's grammar, not by rendering them, because DemoTime is driven through the editor and the renderer could not be reached from the automated checks. A diagram that fails renders an error box on the slide. Look at all eight.
+
+**The handover from the last slide to the first demo scene.** Presentation view hides the tabs, the sidebar and the panel. Every act that opens slides hands the editor chrome back at its first demo scene, and `08-reset` does the same before it sends Ctrl+C. If a demo starts with no Send Request lens above the request, or demo 4 cannot reach the `aspire-cmd` terminal, that handover is the reason.
+
+**Export a PDF before the stream.** DemoTime has an `Export slides to PDF` command. The deck lives in VS Code and Mark presents his half from this screen, so without an export a screen share or editor failure takes out the opening as well as the demos. The PDF is the fallback the deck otherwise does not have.
+
+**The two placeholders, which are a trap.** The bio scene in `01-intro` and the resources scene in `07-closing` are `disabled: true` and point at files that do not exist yet. DemoTime does not show a disabled scene in the UI at all, so once you write `02-bio.md` and `02-links.md` you must also set `disabled: false` on their scenes. Forget that and the deck opens with no bio and closes with no call to action, silently, with the validator still green and nothing in the act list to remind you.
 
 ## When you are done
 
