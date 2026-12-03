@@ -108,6 +108,8 @@ Each start request returns `202` with an `instanceId`. To check on a run, call `
 
 The repo runs two ways. `USE_DIAGRID` decides which, and it defaults to true, so everything above is what you get without setting anything, and that is still how the demos are presented.
 
+Demos 1 to 5 run either way. **Demo 6 is the exception**: `WorkflowAccessPolicy` is a Diagrid resource with no open source Dapr equivalent, so it needs an account. Dapr's nearest upstream feature, `Configuration.accessControl`, governs service invocation between apps rather than who may schedule a workflow or an activity.
+
 Set it to false and the same solution runs against open source Dapr. The AppHost starts a local sidecar for each app instead of connecting them to a Diagrid project, so no Diagrid account, login or CLI is involved:
 
 ```bash

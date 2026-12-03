@@ -63,6 +63,26 @@ Then check the content. Each page should list runs for its workflow, including t
 
 Do not expect the officer's name here. Activity inputs and outputs are withheld at the organization's data-sharing level. If the console does show them, the sharing level was raised and `docs/demo-5-multi-app.md` is out of date.
 
+### Demo 6, access policies
+
+The policy is a prerequisite, not part of the demo's own flow. Apply it before the stream rather
+than live if you would rather not wait on camera: it reports `processing` before `ready`, and
+sending the requests while it is still processing proves nothing either way. The act types the
+command without running it, so you can skip that scene when it is already applied.
+
+Check demo 5 still completes once the policy is on. It is the allowed path in demo 6's own story,
+so if it stops working both demos go at once.
+
+This is the one demo that does not run with `USE_DIAGRID=false`.
+
+**Afterwards, decide what happens to the policy.** Leaving it applied costs nothing at run time,
+but demo 5 then depends on something that is in no AppHost and no CI, so anyone who clones the repo
+and runs demo 5 against a fresh project gets different behaviour from yours. To remove it:
+
+```bash
+diagrid workflow access-policy delete navigation-activities --project meridian-jump
+```
+
 ### The slides
 
 The slide scenes are the new part and nothing automated covers how they look. Three things to watch.
