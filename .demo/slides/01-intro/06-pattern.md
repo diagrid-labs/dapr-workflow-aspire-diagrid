@@ -10,9 +10,11 @@ layout: default
 flowchart LR
     subgraph APPBOX[Your app]
       direction TB
-      APP(Workflow code)
+      subgraph DET[deterministic]
+        APP(Workflow code)
+      end
       subgraph NONDET[non-deterministic]
-        ACT(Activities)
+        ACT(Activity code)
       end
     end
     APP <--> ENGINE(Workflow engine)
@@ -21,12 +23,12 @@ flowchart LR
     ACT --> SVC(Other services)
     ACT --> DB[(Databases)]
 
-    classDef default stroke:#41bd9b,stroke-width:2px
+    classDef default stroke:#41bd9b,stroke-width:1px
+    style APPBOX fill:none,stroke:#F0C75E,stroke-width:1px
+    style DET fill:none,stroke:#F0C75E,stroke-width:1px
+    style NONDET fill:none,stroke:#F0C75E,stroke-width:1px
     linkStyle default stroke:#41bd9b,stroke-width:1px
 ```
 
-The workflow calls activities. The engine records every call and every result.
-Replay the recording and the workflow arrives back where it was, on any machine.
-
-That is why only the activities are framed: the workflow has to reach the same
-decisions from the same history. Clocks, network calls and queries go below the line.
+The workflow has to reach the same decisions from the same history. Clocks, network
+calls and queries go in the activity code.
