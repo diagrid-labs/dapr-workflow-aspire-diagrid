@@ -9,6 +9,6 @@ Demo 5 showed one app scheduling an activity in another. This shows somebody dec
 whether that is allowed. Same two apps, same cross-app call: one activity permitted,
 one refused, by policy rather than by code.
 
-**Reach for it when** a workflow crosses a team boundary. The caller is an app, not a
+**Use it when** a workflow crosses a team boundary. The caller is an app, not a
 workflow, so the lever is which activities that app may reach, not which of its
 workflows is asking.

@@ -6,9 +6,12 @@
   Handlebars placeholders DemoTime provides: {{presentationTitle}}, {{actTitle}},
   {{sceneTitle}}, {{slideTitle}}, {{date}}, {{title}}. A slide can override the whole
   footer with a `footer` front matter property.
+
+  The logo is the negative (light-on-dark) mark, which is what the theme's near-black
+  backgrounds need.
 -->
 <div style="display:flex;justify-content:space-between;align-items:center;width:100%;
-            font-family:'Geist',sans-serif;font-size:0.8rem;opacity:0.65;">
-  <span>{{presentationTitle}}</span>
-  <span>github.com/diagrid-labs/dapr-workflow-aspire-diagrid</span>
+            font-family:'Geist',sans-serif;font-size:0.8rem;">
+  <img src=".demo/images/diagrid-logo.svg" alt="Diagrid" style="height:22px;width:auto;" />
+  <span style="opacity:0.65;">github.com/diagrid-labs/dapr-workflow-aspire-diagrid</span>
 </div>
