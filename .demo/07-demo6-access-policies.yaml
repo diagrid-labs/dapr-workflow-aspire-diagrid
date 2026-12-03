@@ -20,9 +20,13 @@ scenes:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/07-demo6/03-diagram.md
-  - title: The policy itself - one activity, one caller
+  - title: One token is all that differs from demo 5
     moves:
       - action: unsetPresentationView
+      - action: open
+        path: MeridianJump/Engineering/Workflows/RestrictedScanWorkflow.cs
+  - title: The policy itself - one activity, one caller
+    moves:
       - action: open
         path: policies/navigation-activities.yaml
   - title: Apply it, if it is not applied already

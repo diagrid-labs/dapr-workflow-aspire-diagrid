@@ -9,8 +9,8 @@ layout: default
 %%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 10, 'bottom': 6}}}}%%
 flowchart LR
     subgraph ENG[engineering]
-      W1(MultiAppJumpWorkflow)
-      W2(RestrictedScanWorkflow)
+      W1((MultiAppJumpWorkflow))
+      W2((RestrictedScanWorkflow))
     end
     subgraph NAV[navigation]
       P(PlotCourseActivity)

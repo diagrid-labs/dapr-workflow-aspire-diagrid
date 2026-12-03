@@ -4,10 +4,18 @@ Demo 5 shows one app scheduling an activity in another. This one shows somebody 
 that is allowed. Same two apps, same cross-app call: one activity permitted, one refused, by policy
 rather than by code.
 
+Run by hand on Windows on 3 December 2026, with Aspire 17, Diagrid CLI 1.149.0 and the
+`meridian-jump` Diagrid project.
+
 **This demo needs Diagrid.** `WorkflowAccessPolicy` is a Diagrid resource with no open source Dapr
 equivalent, so it is the one demo that does not work with `USE_DIAGRID=false`. Dapr's nearest
 upstream feature is `Configuration.accessControl`, which governs service invocation between apps,
 not who may schedule a workflow or an activity.
+
+Running it with `USE_DIAGRID=false` does not fail in a way you would notice: there is no policy on
+the open source side, so `POST /jumps/restricted-scan` **completes** and returns Lieutenant Kane's
+sector sweep. The demo silently succeeds instead of visibly failing, which is the worse outcome on
+stage. Check the switch before you run it.
 
 ## How it works
 
@@ -93,6 +101,13 @@ refusal is the opposite: fast, `FAILED`, and named.
 
 So if you see `RUNNING` and no error here, that is not the policy working. Check that `navigation`
 is up.
+
+## In the Diagrid console
+
+The refused run is at
+`/workflows/names/engineering/RestrictedScanWorkflow`, which is where the act's last scene lands.
+It is the one place the failure is visible without polling: the run and its error, next to the
+`MultiAppJumpWorkflow` runs that were allowed.
 
 ## Afterwards
 

@@ -55,7 +55,7 @@ flowchart LR
   ```
 
   Check it with `aspire --version`.
-- The [Diagrid CLI](https://docs.diagrid.io), version 1.85.0 or later.
+- The [Diagrid CLI](https://docs.diagrid.io), version 1.85.0 or later. Demo 6 also needs a build with `diagrid apply` and workflow access policies; 1.149.0 is the version it was built and run on.
 
 ## Run the apps
 

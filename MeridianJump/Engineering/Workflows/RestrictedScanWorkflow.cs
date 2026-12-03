@@ -21,6 +21,8 @@ public class RestrictedScanWorkflow : Workflow<JumpOrder, JumpResult>
         var navigation = new WorkflowTaskOptions(TargetAppId: "navigation");
         var scan = await context.CallActivityAsync<string>(ScanSectorActivity, order, navigation);
 
-        return new JumpResult(order.Destination, order.Stardate, scan, scan);
+        // Course is the field demo 5 proves itself with, so it carries the scan; Status says what
+        // the run did. Neither is ever read: the policy refuses the call above and the run fails.
+        return new JumpResult(order.Destination, order.Stardate, scan, $"Sector scan complete: {scan}");
     }
 }
