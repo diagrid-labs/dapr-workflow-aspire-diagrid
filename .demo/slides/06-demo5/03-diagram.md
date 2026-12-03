@@ -6,7 +6,7 @@ layout: default
 # MultiAppJumpWorkflow
 
 ```mermaid
-%%{init: {'theme':'dark'}}%%
+%%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 10, 'bottom': 6}}}}%%
 flowchart LR
     subgraph NAV[navigation]
       P(PlotCourse)

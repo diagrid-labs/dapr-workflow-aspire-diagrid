@@ -6,7 +6,7 @@ layout: default
 # How it works
 
 ```mermaid
-%%{init: {'theme':'dark'}}%%
+%%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 10, 'bottom': 6}}}}%%
 flowchart LR
     subgraph APPBOX[Your app]
       direction TB
