@@ -1,0 +1,29 @@
+# Demo 6: workflow access policies. Diagrid only: WorkflowAccessPolicy has no open source Dapr
+# equivalent, so this demo does not work with USE_DIAGRID=false. See ../docs/demo-6-access-policies.md.
+#
+# Apply the policy first:
+#   diagrid workflow access-policy create navigation-activities -f policies/navigation-activities.yaml --project meridian-jump
+
+@engineering = http://localhost:5301
+
+### Allowed: navigation lets engineering plot a course.
+# @name allowed
+POST {{engineering}}/jumps/multi-app
+Content-Type: application/json
+
+{ "destination": "Vesper Reach", "stardate": "4821.3" }
+
+###
+# Ensign Varga's name in the course field means the activity ran in navigation.
+GET {{engineering}}/jumps/{{allowed.response.body.instanceId}}
+
+### Refused: the same app, the same target app, an activity the policy does not list.
+# @name refused
+POST {{engineering}}/jumps/restricted-scan
+Content-Type: application/json
+
+{ "destination": "Vesper Reach", "stardate": "4821.3" }
+
+###
+# This one does not complete. The policy refuses it.
+GET {{engineering}}/jumps/{{refused.response.body.instanceId}}
