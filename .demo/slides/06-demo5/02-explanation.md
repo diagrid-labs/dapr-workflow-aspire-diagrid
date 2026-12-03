@@ -10,13 +10,15 @@ with its own. Activities are addressed by name, so the call names the app it sho
 run in. Two applications, two identities, one run.
 
 ```mermaid
-%%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 10, 'bottom': 6}}}}%%
+%%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 6, 'bottom': 2}, 'nodeSpacing': 25, 'rankSpacing': 35}}}%%
 flowchart LR
     subgraph APPA[App A]
+      direction LR
       W(Workflow)
       B(Activity) --> C(Activity)
     end
     subgraph APPB[App B]
+      direction LR
       A(Activity)
     end
     W -.->|TargetAppId| A
