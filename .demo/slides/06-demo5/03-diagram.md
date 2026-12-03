@@ -12,10 +12,11 @@ flowchart LR
       P(PlotCourse)
     end
     subgraph ENG[engineering]
-      W((MultiAppJumpWorkflow)) --> C(ChargeWarpCore) --> A(AlignSensorArray) --> E(EngageJump)
+      W(MultiAppJumpWorkflow)
+      C(ChargeWarpCore) --> A(AlignSensorArray) --> E(EngageJump)
     end
-    W -.->|TargetAppId| P
-    P -.->|course| C
+    W -.->|first, TargetAppId| P
+    P -->|course| C
 
     classDef default stroke:#41bd9b,stroke-width:1px
     style NAV fill:none,stroke:#F0C75E,stroke-width:1px,rx:12,ry:12
