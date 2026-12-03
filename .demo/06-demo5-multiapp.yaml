@@ -4,8 +4,24 @@ description: >-
   The first activity runs in the navigation app, not in engineering. The proof is the
   officer's name in the course field: Ensign Varga works in navigation.
 scenes:
+  - title: Demo 5 - multi-app
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/06-demo5/01-section.md
+  - title: What the pattern is, and when to reach for it
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/06-demo5/02-explanation.md
+  - title: The workflow, as a diagram
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/06-demo5/03-diagram.md
   - title: One line sends the activity to another app
     moves:
+      - action: unsetPresentationView
       - action: open
         path: MeridianJump/Engineering/Workflows/MultiAppJumpWorkflow.cs
 
