@@ -7,11 +7,6 @@ scenes:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/01-intro/01-title.md
-  - title: Bio (Marc adds the slide)
-    moves:
-      - action: openSlide
-        path: .demo/slides/01-intro/02-bio.md
-    disabled: true
   - title: The problem - half-finished work nobody can find
     moves:
       - action: setPresentationView
