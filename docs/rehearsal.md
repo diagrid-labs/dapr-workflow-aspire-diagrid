@@ -19,7 +19,7 @@ None of that proves DemoTime behaves. That is what is left.
 
 ## The pass
 
-Run `00-setup` first, then the five demo acts in the order they are numbered.
+Run all nine acts in the order they are numbered, starting with `00-setup`. `01-intro`, `07-closing` and `08-reset` are the ones nobody has run at all.
 
 Run them with `USE_DIAGRID` unset, so all five demos go against the `meridian-jump` project on Diagrid. That has to happen before this work merges, because CI runs the demos on open source Dapr only and never checks that side.
 
@@ -67,11 +67,11 @@ Do not expect the officer's name here. Activity inputs and outputs are withheld 
 
 The slide scenes are the new part and nothing automated covers how they look. Three things to watch.
 
-**Every mermaid diagram.** Six slides carry one: the pattern slide in `01-intro`, one per demo, and two on the versioning slide. They were checked by reading them against mermaid's grammar, not by rendering them, because DemoTime is driven through the editor and the renderer could not be reached from the automated checks. A diagram that fails renders an error box on the slide. Look at all six.
+**Every mermaid diagram.** Eight of them, across seven slides: the pattern slide in `01-intro`, one per demo, and **two** on the versioning slide, which is the densest slide in the deck. They were checked by reading them against mermaid's grammar, not by rendering them, because DemoTime is driven through the editor and the renderer could not be reached from the automated checks. A diagram that fails renders an error box on the slide. Look at all eight.
 
-**The handover from the last slide to the first demo scene.** Presentation view hides the tabs, the sidebar and the panel. Every act that opens slides turns it back on at its first demo scene, and `08-reset` does the same before it sends Ctrl+C. If a demo starts with no Send Request lens above the request, or demo 4 cannot reach the `aspire-cmd` terminal, that handover is the reason.
+**The handover from the last slide to the first demo scene.** Presentation view hides the tabs, the sidebar and the panel. Every act that opens slides hands the editor chrome back at its first demo scene, and `08-reset` does the same before it sends Ctrl+C. If a demo starts with no Send Request lens above the request, or demo 4 cannot reach the `aspire-cmd` terminal, that handover is the reason.
 
-**The two placeholders.** The bio scene in `01-intro` and the resources scene in `07-closing` are `disabled: true` and point at files that do not exist yet. They should be skipped silently. If either shows an empty slide, the scene is being run rather than skipped.
+**The two placeholders, which are a trap.** The bio scene in `01-intro` and the resources scene in `07-closing` are `disabled: true` and point at files that do not exist yet. DemoTime does not show a disabled scene in the UI at all, so once you write `02-bio.md` and `02-links.md` you must also set `disabled: false` on their scenes. Forget that and the deck opens with no bio and closes with no call to action, silently, with the validator still green and nothing in the act list to remind you.
 
 ## When you are done
 

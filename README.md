@@ -132,7 +132,7 @@ CI never touches a Diagrid account. That is why the Diagrid side is still checke
 
 ## Driving the demos with DemoTime
 
-The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo/`](.demo), one per demo, so a live run is a list of steps rather than a set of things to remember. Open the repo in VS Code, accept the two recommended extensions, then run the acts in the order they are numbered. `00-setup` goes first, before you present.
+The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo/`](.demo), so a live run is a list of steps rather than a set of things to remember. The slides the acts open are markdown in [`.demo/slides/`](.demo/slides), themed by `.demo/slides/theme.css`. Open the repo in VS Code, accept the two recommended extensions, then run the acts in the order they are numbered. `00-setup` goes first, before you present.
 
 | Act | Demo |
 | --- | --- |
@@ -150,7 +150,7 @@ The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo
 
 **Three terminals, by name.** `00-setup` starts all of them: `aspire-run` holds the application, `aspire-logs` follows the engineering log and is the panel the acts reveal, and `aspire-cmd` is where demo 4's stop and start run. `aspire run` prints only a status table, not the application's log lines, which is why the follow terminal exists.
 
-**Every demo ends in the Diagrid console.** The last scene of each act opens that demo's workflow in the console, so the run you just drove is also visible on the managed side. Demo 1 opens on the apps page and demo 5 closes on the list of workflow names. These are live pages, which is why `00-setup` opens the console at the end for you to log in first. One thing they will not show: activity inputs and outputs are withheld at the organization's data-sharing level, so demo 5's proof, the officer's name, stays in the `navigation` log and the `course` field.
+**Every demo ends in the Diagrid console.** The last scene of each demo act opens that demo's workflow in the console, so the run you just drove is also visible on the managed side. Demo 1 opens on the apps page and demo 5 closes on the list of workflow names. These are live pages, which is why `00-setup` opens the console at the end for you to log in first. One thing they will not show: activity inputs and outputs are withheld at the organization's data-sharing level, so demo 5's proof, the officer's name, stays in the `navigation` log and the `course` field.
 
 **The demo scenes have been run; the slides have not.** Marc drove the demo acts by hand from 1 December. The slide scenes that were added in front of them are new and unrehearsed. Beyond that: every request in `http/` was sent against the live app, every `aspire` command in an act was run, and [`scripts/validate-acts.py`](scripts/validate-acts.py) checked that each act parses, uses real DemoTime actions, avoids anything macOS-only, and that every file an act points at exists. What none of that proves is that the acts behave in the editor. [`docs/rehearsal.md`](docs/rehearsal.md) is the pass that would prove it.
 
