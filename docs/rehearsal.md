@@ -1,6 +1,6 @@
 # Rehearsing the DemoTime acts
 
-The demo scenes in [`.demo/`](../.demo) have been driven by hand since 1 December. The slide scenes in front of them have not: they were written and checked without opening DemoTime, because the checks are automated and DemoTime is driven through the VS Code editor. This is the pass that finds out whether the whole run works.
+All ten acts in [`.demo/`](../.demo) were driven by hand on 3 December, slides included, and they work. Nothing automated covers how any of it looks, because DemoTime is driven through the VS Code editor, so this is the pass to repeat after a change.
 
 Do it on Windows first, then on the Mac.
 
@@ -87,7 +87,7 @@ Do not expect the officer's name here. Activity inputs and outputs are withheld 
 
 The slide scenes are the new part and nothing automated covers how they look. Three things to watch.
 
-**Every mermaid diagram.** Nine of them, across eight slides: the pattern slide in `01-intro`, one per demo including demo 6, and **two** on the versioning slide, which is the densest slide in the deck. Demo 6's is the newest and the least looked at. They were checked by reading them against mermaid's grammar, not by rendering them, because DemoTime is driven through the editor and the renderer could not be reached from the automated checks. A diagram that fails renders an error box on the slide. Look at all nine.
+**Every mermaid diagram.** Nine of them, across eight slides: the pattern slide in `01-intro`, one per demo including demo 6, and **two** on the versioning slide, which is the densest slide in the deck. All nine rendered in the 3 December pass. Nothing automated covers them, because DemoTime is driven through the editor and the renderer cannot be reached from the checks, so look at all nine again after any change to a diagram. A diagram that fails renders an error box on the slide.
 
 **The handover from the last slide to the first demo scene.** Presentation view hides the tabs, the sidebar and the panel. Every act that opens slides hands the editor chrome back at its first demo scene, and `09-reset` does the same before it sends Ctrl+C. If a demo starts with no Send Request lens above the request, or demo 4 cannot reach the `aspire-cmd` terminal, that handover is the reason.
 

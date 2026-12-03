@@ -33,6 +33,21 @@ scenes:
         args:
           text: "\u0003"
 
+  - title: Remove the workflow access policy
+    moves:
+      - action: focusTerminal
+        terminalId: aspire-cmd
+      - action: executeTerminalCommand
+        command: diagrid workflow access-policy delete navigation-activities --project meridian-jump --yes --wait
+        terminalId: aspire-cmd
+        autoExecute: false
+        insertTypingMode: instant
+      - action: showInfoMessage
+        message: >-
+          Typed, not run. Demo 6 applied this policy; leaving it costs nothing at run time, but
+          demo 5 then depends on something that is in no AppHost and no CI. Press Enter to remove
+          it, or skip this scene to keep it. policies/navigation-activities.yaml puts it back.
+
   - title: Check nothing is still running
     moves:
       - action: showInfoMessage
