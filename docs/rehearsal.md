@@ -71,6 +71,8 @@ The slide scenes are the new part and nothing automated covers how they look. Th
 
 **The handover from the last slide to the first demo scene.** Presentation view hides the tabs, the sidebar and the panel. Every act that opens slides hands the editor chrome back at its first demo scene, and `08-reset` does the same before it sends Ctrl+C. If a demo starts with no Send Request lens above the request, or demo 4 cannot reach the `aspire-cmd` terminal, that handover is the reason.
 
+**Export a PDF before the stream.** DemoTime has an `Export slides to PDF` command. The deck lives in VS Code and Mark presents his half from this screen, so without an export a screen share or editor failure takes out the opening as well as the demos. The PDF is the fallback the deck otherwise does not have.
+
 **The two placeholders, which are a trap.** The bio scene in `01-intro` and the resources scene in `07-closing` are `disabled: true` and point at files that do not exist yet. DemoTime does not show a disabled scene in the UI at all, so once you write `02-bio.md` and `02-links.md` you must also set `disabled: false` on their scenes. Forget that and the deck opens with no bio and closes with no call to action, silently, with the validator still green and nothing in the act list to remind you.
 
 ## When you are done
