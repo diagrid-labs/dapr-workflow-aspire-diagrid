@@ -20,7 +20,7 @@ flowchart TB
       direction LR
       A(Activity)
     end
-    W -.->|TargetAppId| A
+    APPA -.->|TargetAppId| APPB
 
     classDef default stroke:#41bd9b,stroke-width:1px
     style APPA fill:none,stroke:#F0C75E,stroke-width:1px,rx:12,ry:12
