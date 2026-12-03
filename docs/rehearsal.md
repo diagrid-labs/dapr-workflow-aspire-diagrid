@@ -63,6 +63,16 @@ Then check the content. Each page should list runs for its workflow, including t
 
 Do not expect the officer's name here. Activity inputs and outputs are withheld at the organization's data-sharing level. If the console does show them, the sharing level was raised and `docs/demo-5-multi-app.md` is out of date.
 
+### The slides
+
+The slide scenes are the new part and nothing automated covers how they look. Three things to watch.
+
+**Every mermaid diagram.** Six slides carry one: the pattern slide in `01-intro`, one per demo, and two on the versioning slide. They were checked by reading them against mermaid's grammar, not by rendering them, because DemoTime is driven through the editor and the renderer could not be reached from the automated checks. A diagram that fails renders an error box on the slide. Look at all six.
+
+**The handover from the last slide to the first demo scene.** Presentation view hides the tabs, the sidebar and the panel. Every act that opens slides turns it back on at its first demo scene, and `08-reset` does the same before it sends Ctrl+C. If a demo starts with no Send Request lens above the request, or demo 4 cannot reach the `aspire-cmd` terminal, that handover is the reason.
+
+**The two placeholders.** The bio scene in `01-intro` and the resources scene in `07-closing` are `disabled: true` and point at files that do not exist yet. They should be skipped silently. If either shows an empty slide, the scene is being run rather than skipped.
+
 ## When you are done
 
 Write down anything that did not behave, per act. An act that needs a different anchor or an extra scene is a small change; an act that cannot work the way it is written is worth knowing about well before 9 December.

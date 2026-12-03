@@ -6,6 +6,7 @@ description: >-
 scenes:
   - title: Stop the application with Ctrl+C
     moves:
+      - action: unsetPresentationView
       - action: focusTerminal
         terminalId: aspire-run
       - action: executeVSCodeCommand
