@@ -1,6 +1,6 @@
 # Dapr Workflow with Aspire and Diagrid
 
-Five short demos of durable execution with Dapr Workflow, .NET Aspire and Diagrid.
+Six short demos of durable execution with Dapr Workflow, .NET Aspire and Diagrid.
 
 The story is a starship called Meridian. A jump to a new destination is a workflow: plot a course, charge the warp core, align the sensors, engage. Each demo shows one thing a workflow does for you.
 
@@ -11,6 +11,7 @@ The story is a starship called Meridian. A jump to a new destination is a workfl
 | 3. Human in the loop | The workflow waits for an approval | `AuthorizedJumpWorkflow` | [docs/demo-3-human-in-the-loop.md](docs/demo-3-human-in-the-loop.md) |
 | 4. Crash and recover | Stop the app mid-run, start it again, and the run finishes | `JumpWorkflow` | [docs/demo-4-crash-and-recover.md](docs/demo-4-crash-and-recover.md) |
 | 5. Multi-app | One activity runs in a different app | `MultiAppJumpWorkflow` | [docs/demo-5-multi-app.md](docs/demo-5-multi-app.md) |
+| 6. Access policies | One cross-app call allowed, one refused. Needs Diagrid | `RestrictedScanWorkflow` | [docs/demo-6-access-policies.md](docs/demo-6-access-policies.md) |
 
 ## How it fits together
 
@@ -23,13 +24,13 @@ flowchart LR
     Nav <-->|activity work| Diagrid
 ```
 
-- `engineering` hosts all four workflows and an HTTP API on port 5301.
-- `navigation` is a second app on port 5302. Only demo 5 uses it.
+- `engineering` hosts all five workflows and an HTTP API on port 5301.
+- `navigation` is a second app on port 5302. Demos 5 and 6 use it.
 - The Aspire AppHost starts both apps and connects them to a Diagrid project called `meridian-jump`. The workflow state lives in Diagrid, not in the apps.
 
 ## Prerequisites
 
-- A [Diagrid account](https://www.diagrid.io/pricing), with an organization you can create projects in. The free tier is enough. (Neither the account nor the Diagrid CLI below is needed to run the demos — see [Run on open source Dapr instead](#run-on-open-source-dapr-instead).)
+- A [Diagrid account](https://www.diagrid.io/pricing), with an organization you can create projects in. The free tier is enough. (Demos 1 to 5 need neither the account nor the Diagrid CLI below — see [Run on open source Dapr instead](#run-on-open-source-dapr-instead). Demo 6 needs both.)
 - [.NET SDK 10](https://dotnet.microsoft.com/download). `global.json` pins 10.0.400 or a later patch.
 - [Docker](https://docs.docker.com/get-docker/) or another container runtime.
 - The Dapr CLI 1.19.1, with the 1.19.2 runtime. If you have an older Dapr installed, start clean:
@@ -54,7 +55,7 @@ flowchart LR
   ```
 
   Check it with `aspire --version`.
-- The [Diagrid CLI](https://docs.diagrid.io), version 1.85.0 or later.
+- The [Diagrid CLI](https://docs.diagrid.io), version 1.85.0 or later. Demo 6 also needs a build with `diagrid apply` and workflow access policies; 1.149.0 is the version it was built and run on.
 
 ## Run the apps
 
@@ -107,6 +108,8 @@ Each start request returns `202` with an `instanceId`. To check on a run, call `
 
 The repo runs two ways. `USE_DIAGRID` decides which, and it defaults to true, so everything above is what you get without setting anything, and that is still how the demos are presented.
 
+Demos 1 to 5 run either way. **Demo 6 is the exception**: `WorkflowAccessPolicy` is a Diagrid resource with no open source Dapr equivalent, so it needs an account. Dapr's nearest upstream feature, `Configuration.accessControl`, governs service invocation between apps rather than who may schedule a workflow or an activity.
+
 Set it to false and the same solution runs against open source Dapr. The AppHost starts a local sidecar for each app instead of connecting them to a Diagrid project, so no Diagrid account, login or CLI is involved:
 
 ```bash
@@ -124,7 +127,7 @@ aspire run
 
 You still need the Dapr CLI and Docker from the prerequisites, with `dapr init` already run. The sidecars load one component, [`MeridianJump/AppHost/Resources/statestore.yaml`](MeridianJump/AppHost/Resources/statestore.yaml): Redis with `actorStateStore: "true"`. Dapr Workflow is built on actors and will not place them without a state store carrying that flag, and Redis rather than an in-memory store is what lets demo 4's run survive the restart.
 
-All five demos work this way, demo 5 included. Whether its activity in the `navigation` app would resolve on open source Dapr was an open question until it was run; it does, and the `course` field comes back as `Ensign Varga's course Vesper Reach-4821.3 laid in from Navigation`.
+Demos 1 to 5 work this way, demo 5 included. Demo 6 does not, and it is the only one that does not. Whether its activity in the `navigation` app would resolve on open source Dapr was an open question until it was run; it does, and the `course` field comes back as `Ensign Varga's course Vesper Reach-4821.3 laid in from Navigation`.
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the demos that way on every pull request. The end-to-end tests start the AppHost with `USE_DIAGRID=false` and send the requests from [`http/`](http) over HTTP. Demo 4 is covered in full: the test stops `engineering` mid-jump and starts it again, then checks that the same `instanceId` reaches `COMPLETED` without a second request, and that the logs hold the warp core line at least twice and the course line exactly once. The job fails unless every end-to-end test ran and passed, so a suite that quietly skipped itself or lost tests cannot read as green. CI uses Dapr runtime 1.19.2 and CLI 1.19.1, the shared workflow's defaults.
 
@@ -143,8 +146,9 @@ The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo
 | [`04-demo3-human.yaml`](.demo/04-demo3-human.yaml) | Demo 3, human in the loop |
 | [`05-demo4-crash.yaml`](.demo/05-demo4-crash.yaml) | Demo 4, crash and recover |
 | [`06-demo5-multiapp.yaml`](.demo/06-demo5-multiapp.yaml) | Demo 5, multi-app |
-| [`07-closing.yaml`](.demo/07-closing.yaml) | The closing: workflow versioning, and where to go next |
-| [`08-reset.yaml`](.demo/08-reset.yaml) | Stops the app and the log follow, and leaves the AppHost folder. Run it after the demos. |
+| [`07-demo6-access-policies.yaml`](.demo/07-demo6-access-policies.yaml) | Demo 6, access policies. Diagrid only |
+| [`08-closing.yaml`](.demo/08-closing.yaml) | The closing: workflow versioning, and where to go next |
+| [`09-reset.yaml`](.demo/09-reset.yaml) | Stops the app and the log follow, and leaves the AppHost folder. Run it after the demos. |
 
 **DemoTime does not send the requests.** Each act opens the right file in [`http/`](http), and you click REST Client's Send Request link above the request. The files are short and nothing is highlighted, so the whole file stays readable. A scene whose title starts with SEND is waiting for you.
 

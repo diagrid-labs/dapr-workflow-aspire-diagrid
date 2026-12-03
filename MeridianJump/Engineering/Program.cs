@@ -83,6 +83,17 @@ app.MapPost("/jumps/multi-app", async (JumpOrder? order, DaprWorkflowClient clie
     return Results.Accepted($"/jumps/{instanceId}", new { instanceId });
 });
 
+app.MapPost("/jumps/restricted-scan", async (JumpOrder? order, DaprWorkflowClient client) =>
+{
+    if (order is null || string.IsNullOrWhiteSpace(order.Destination))
+    {
+        return Results.BadRequest(new { error = "Destination is required." });
+    }
+
+    var instanceId = await client.ScheduleNewWorkflowAsync(nameof(RestrictedScanWorkflow), null, order);
+    return Results.Accepted($"/jumps/{instanceId}", new { instanceId });
+});
+
 app.MapPost("/jumps", async (JumpOrder? order, DaprWorkflowClient client) =>
 {
     if (order is null || string.IsNullOrWhiteSpace(order.Destination))

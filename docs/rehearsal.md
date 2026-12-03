@@ -19,9 +19,9 @@ None of that proves DemoTime behaves. That is what is left.
 
 ## The pass
 
-Run all nine acts in the order they are numbered, starting with `00-setup`. `01-intro`, `07-closing` and `08-reset` are the ones nobody has run at all.
+Run all ten acts in the order they are numbered, starting with `00-setup`. `01-intro`, `07-demo6-access-policies`, `08-closing` and `09-reset` are the ones nobody has run at all.
 
-Run them with `USE_DIAGRID` unset, so all five demos go against the `meridian-jump` project on Diagrid. That has to happen before this work merges, because CI runs the demos on open source Dapr only and never checks that side.
+Run them with `USE_DIAGRID` unset, so all six demos go against the `meridian-jump` project on Diagrid. That has to happen before this work merges, because CI runs the demos on open source Dapr only and never checks that side.
 
 For each act, the question is the same: does every scene do what its title says? Specifically:
 
@@ -55,6 +55,26 @@ Afterwards the console should hold the course plotted once and the warp core cha
 
 Worth knowing rather than rehearsing: if `navigation` is stopped, this demo sits at `RUNNING` with `error: null` and nothing says why. Start `navigation` and the same run finishes on its own about 20 seconds later, so a stall mid-demo is recoverable without starting over.
 
+### Demo 6, access policies
+
+The policy is a prerequisite, not part of the demo's own flow. Apply it before the stream rather
+than live if you would rather not wait on camera: it reports `processing` before `ready`, and
+sending the requests while it is still processing proves nothing either way. The act types the
+command without running it, so you can skip that scene when it is already applied.
+
+Check demo 5 still completes once the policy is on. It is the allowed path in demo 6's own story,
+so if it stops working both demos go at once.
+
+This is the one demo that does not run with `USE_DIAGRID=false`.
+
+**Afterwards, decide what happens to the policy.** Leaving it applied costs nothing at run time,
+but demo 5 then depends on something that is in no AppHost and no CI, so anyone who clones the repo
+and runs demo 5 against a fresh project gets different behaviour from yours. To remove it:
+
+```bash
+diagrid workflow access-policy delete navigation-activities --project meridian-jump
+```
+
 ### The console scene at the end of every act
 
 Each demo act now finishes on a Diagrid console page, and demo 1 opens with the apps page. The way this fails in front of an audience is a login screen, so the first thing to confirm is that logging in during `00-setup` carries through to all of them.
@@ -67,13 +87,13 @@ Do not expect the officer's name here. Activity inputs and outputs are withheld 
 
 The slide scenes are the new part and nothing automated covers how they look. Three things to watch.
 
-**Every mermaid diagram.** Eight of them, across seven slides: the pattern slide in `01-intro`, one per demo, and **two** on the versioning slide, which is the densest slide in the deck. They were checked by reading them against mermaid's grammar, not by rendering them, because DemoTime is driven through the editor and the renderer could not be reached from the automated checks. A diagram that fails renders an error box on the slide. Look at all eight.
+**Every mermaid diagram.** Nine of them, across eight slides: the pattern slide in `01-intro`, one per demo including demo 6, and **two** on the versioning slide, which is the densest slide in the deck. Demo 6's is the newest and the least looked at. They were checked by reading them against mermaid's grammar, not by rendering them, because DemoTime is driven through the editor and the renderer could not be reached from the automated checks. A diagram that fails renders an error box on the slide. Look at all nine.
 
-**The handover from the last slide to the first demo scene.** Presentation view hides the tabs, the sidebar and the panel. Every act that opens slides hands the editor chrome back at its first demo scene, and `08-reset` does the same before it sends Ctrl+C. If a demo starts with no Send Request lens above the request, or demo 4 cannot reach the `aspire-cmd` terminal, that handover is the reason.
+**The handover from the last slide to the first demo scene.** Presentation view hides the tabs, the sidebar and the panel. Every act that opens slides hands the editor chrome back at its first demo scene, and `09-reset` does the same before it sends Ctrl+C. If a demo starts with no Send Request lens above the request, or demo 4 cannot reach the `aspire-cmd` terminal, that handover is the reason.
 
 **Export a PDF before the stream.** DemoTime has an `Export slides to PDF` command. The deck lives in VS Code and Mark presents his half from this screen, so without an export a screen share or editor failure takes out the opening as well as the demos. The PDF is the fallback the deck otherwise does not have.
 
-**The two placeholders, which are a trap.** The bio scene in `01-intro` and the resources scene in `07-closing` are `disabled: true` and point at files that do not exist yet. DemoTime does not show a disabled scene in the UI at all, so once you write `02-bio.md` and `02-links.md` you must also set `disabled: false` on their scenes. Forget that and the deck opens with no bio and closes with no call to action, silently, with the validator still green and nothing in the act list to remind you.
+**The two placeholders, which are a trap.** The bio scene in `01-intro` and the resources scene in `08-closing` are `disabled: true` and point at files that do not exist yet. DemoTime does not show a disabled scene in the UI at all, so once you write `02-bio.md` and `02-links.md` you must also set `disabled: false` on their scenes. Forget that and the deck opens with no bio and closes with no call to action, silently, with the validator still green and nothing in the act list to remind you.
 
 ## When you are done
 

@@ -1,0 +1,57 @@
+title: 07 - Demo 6, access policies
+description: >-
+  Navigation lets engineering plot courses and nothing else. The same cross-app call demo 5
+  makes, aimed at a different activity, is refused. Diagrid only: there is no open source Dapr
+  equivalent, so this demo does not run with USE_DIAGRID=false.
+version: 3
+scenes:
+  - title: Demo 6 - access policies
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/07-demo6/01-section.md
+  - title: What the pattern is, and when to reach for it
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/07-demo6/02-explanation.md
+  - title: One allowed, one refused
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/07-demo6/03-diagram.md
+  - title: One token is all that differs from demo 5
+    moves:
+      - action: unsetPresentationView
+      - action: open
+        path: MeridianJump/Engineering/Workflows/RestrictedScanWorkflow.cs
+  - title: The policy itself - one activity, one caller
+    moves:
+      - action: open
+        path: policies/navigation-activities.yaml
+  - title: Apply it, if it is not applied already
+    moves:
+      - action: executeTerminalCommand
+        command: diagrid apply -f policies/navigation-activities.yaml --project meridian-jump
+        terminalId: aspire-cmd
+        autoExecute: false
+        insertTypingMode: instant
+      - action: showInfoMessage
+        message: >-
+          Typed, not run. `apply` is an upsert, so pressing Enter is safe whether or not the policy
+          is already there, unlike `create`, which errors on one that exists. Applying it before the
+          stream is still the calmer option: skip this scene if you did.
+  - title: SEND THE ALLOWED ONE - Ensign Varga plots the course
+    moves:
+      - action: open
+        path: http/demo6-access-policies.http
+      - action: showInfoMessage
+        message: Click Send Request above the first POST, then send the GET below it. It completes, and the course field names Ensign Varga, so the activity ran in navigation.
+  - title: SEND THE REFUSED ONE - same app, same target, different activity
+    moves:
+      - action: showInfoMessage
+        message: Send the second POST and its GET. FAILED within about three seconds, with "access denied by workflow access policy". A RUNNING with no error means navigation is down, not that the policy worked.
+  - title: The refused run in the Diagrid console
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/RestrictedScanWorkflow

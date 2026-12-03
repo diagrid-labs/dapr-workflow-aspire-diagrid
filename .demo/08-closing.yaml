@@ -1,4 +1,4 @@
-title: 07 - Closing
+title: 08 - Closing
 version: 3
 description: >-
   The closing. Versioning is the thing to leave people with before the call to action,
@@ -8,10 +8,10 @@ scenes:
     moves:
       - action: setPresentationView
       - action: openSlide
-        path: .demo/slides/07-closing/01-versioning.md
+        path: .demo/slides/08-closing/01-versioning.md
 
   - title: Resources and CTA (Marc adds the slide)
     disabled: true
     moves:
       - action: openSlide
-        path: .demo/slides/07-closing/02-links.md
+        path: .demo/slides/08-closing/02-links.md
