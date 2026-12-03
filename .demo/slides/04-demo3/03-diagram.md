@@ -13,7 +13,7 @@ flowchart LR
     W -->|refused| AB(AbortJump)
     W -->|no answer in time| AB
 
-    classDef default stroke:#41bd9b,stroke-width:2px
+    classDef default stroke:#41bd9b,stroke-width:1px
     linkStyle default stroke:#41bd9b,stroke-width:1px
 ```
 

@@ -10,7 +10,7 @@ layout: default
 flowchart LR
     A(PlotCourse) --> B(ChargeWarpCore) --> C(AlignSensorArray) --> D(EngageJump)
 
-    classDef default stroke:#41bd9b,stroke-width:2px
+    classDef default stroke:#41bd9b,stroke-width:1px
     linkStyle default stroke:#41bd9b,stroke-width:1px
 ```
 

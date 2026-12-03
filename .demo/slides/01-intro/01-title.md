@@ -8,7 +8,7 @@ layout: intro
 ### with Dapr, Aspire and Diagrid
 
 **Mark Fussell**
-CEO and co-founder @ Diagrid
+Co-founder & Chief Evangelist Officer @ Diagrid
 
 **Marc Duiker**
 Developer Advocate @ Diagrid

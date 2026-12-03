@@ -17,7 +17,7 @@ flowchart LR
     H --> SUM
     A --> SUM
 
-    classDef default stroke:#41bd9b,stroke-width:2px
+    classDef default stroke:#41bd9b,stroke-width:1px
     linkStyle default stroke:#41bd9b,stroke-width:1px
 ```
 

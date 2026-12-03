@@ -16,7 +16,7 @@ flowchart LR
     ENG(engineering<br/>V1) <--> ENGINE(Workflow engine)
     ENGINE <--> STATE[(Run history<br/>V1)]
 
-    classDef default stroke:#41bd9b,stroke-width:2px
+    classDef default stroke:#41bd9b,stroke-width:1px
     linkStyle default stroke:#41bd9b,stroke-width:1px
 ```
 
@@ -28,7 +28,7 @@ flowchart LR
     ENG(engineering<br/>V2) <--> ENGINE(Workflow engine)
     ENGINE <--> STATE[(Run history<br/>V1)]
 
-    classDef default stroke:#41bd9b,stroke-width:2px
+    classDef default stroke:#41bd9b,stroke-width:1px
     linkStyle default stroke:#dc3545,stroke-width:1px
 ```
 
