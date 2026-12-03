@@ -1,0 +1,14 @@
+<!--
+  Shown at the bottom of every slide. Required: demoTime.slideFooterTemplate is set in the
+  user's VS Code settings to this path, so without this file DemoTime reports
+  "Footer template error" on the first slide.
+
+  Handlebars placeholders DemoTime provides: {{presentationTitle}}, {{actTitle}},
+  {{sceneTitle}}, {{slideTitle}}, {{date}}, {{title}}. A slide can override the whole
+  footer with a `footer` front matter property.
+-->
+<div style="display:flex;justify-content:space-between;align-items:center;width:100%;
+            font-family:'Inter',sans-serif;font-size:0.8rem;opacity:0.65;">
+  <span>{{presentationTitle}}</span>
+  <span>github.com/diagrid-labs/dapr-workflow-aspire-diagrid</span>
+</div>
