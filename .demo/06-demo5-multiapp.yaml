@@ -1,8 +1,6 @@
 title: 06 - Demo 5, multi-app
+description: 'The first activity runs in the navigation app, not in engineering. The proof is the officer''s name in the course field: Ensign Varga works in navigation.'
 version: 3
-description: >-
-  The first activity runs in the navigation app, not in engineering. The proof is the
-  officer's name in the course field: Ensign Varga works in navigation.
 scenes:
   - title: Demo 5 - multi-app
     moves:
@@ -24,26 +22,28 @@ scenes:
       - action: unsetPresentationView
       - action: open
         path: MeridianJump/Engineering/Workflows/MultiAppJumpWorkflow.cs
-
+  - title: How a run is started - POST /jumps/multi-app
+    moves:
+      - action: open
+        path: MeridianJump/Engineering/Program.cs
+      - action: highlight
+        path: MeridianJump/Engineering/Program.cs
+        position: '68:77'
+        highlightWholeLine: true
   - title: SEND IT
     moves:
       - action: open
         path: http/demo5-multiapp.http
       - action: showInfoMessage
-        message: >-
-          Click Send Request. If navigation is not Running this sits at RUNNING with no error and
-          nothing says why, so check the dashboard before blaming the workflow.
-
+        message: Click Send Request. If navigation is not Running this sits at RUNNING with no error and nothing says why, so check the dashboard before blaming the workflow.
   - title: PlotCourse did not run here - open the newest run for the graph
     moves:
       - action: openWebsite
         url: https://catalyst.r1.diagrid.io/workflows/names/engineering/MultiAppJumpWorkflow
-
   - title: SEND THE GET - Ensign Varga plotted it, from Navigation
     moves:
       - action: showInfoMessage
         message: Send the GET. The course field names Ensign Varga, who works in navigation, so that activity did not run in engineering.
-
   - title: Every workflow of the five demos, in one list
     moves:
       - action: openWebsite

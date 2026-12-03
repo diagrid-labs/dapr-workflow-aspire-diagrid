@@ -22,6 +22,22 @@ scenes:
       - action: unsetPresentationView
       - action: open
         path: MeridianJump/Engineering/Workflows/AuthorizedJumpWorkflow.cs
+  - title: How a run is started - POST /jumps/authorized
+    moves:
+      - action: open
+        path: MeridianJump/Engineering/Program.cs
+      - action: highlight
+        path: MeridianJump/Engineering/Program.cs
+        position: '30:39'
+        highlightWholeLine: true
+  - title: How the event is raised - POST /jumps/{id}/authorize
+    moves:
+      - action: open
+        path: MeridianJump/Engineering/Program.cs
+      - action: highlight
+        path: MeridianJump/Engineering/Program.cs
+        position: '41:66'
+        highlightWholeLine: true
   - title: SEND IT - the jump will park and wait
     moves:
       - action: open

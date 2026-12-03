@@ -9,8 +9,6 @@
 #
 # Apply it with:
 #   diagrid apply -f policies/navigation-activities.yaml --project meridian-jump
-#
-# The AppHost does not create this. Diagrid.Aspire.Hosting 2.0.0 has no API for policies.
 apiVersion: dapr.io/v1alpha1
 kind: WorkflowAccessPolicy
 metadata:

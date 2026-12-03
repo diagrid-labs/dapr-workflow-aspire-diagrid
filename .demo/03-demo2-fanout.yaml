@@ -22,6 +22,14 @@ scenes:
       - action: unsetPresentationView
       - action: open
         path: MeridianJump/Engineering/Workflows/PreJumpChecksWorkflow.cs
+  - title: How a run is started - POST /prejump-checks
+    moves:
+      - action: open
+        path: MeridianJump/Engineering/Program.cs
+      - action: highlight
+        path: MeridianJump/Engineering/Program.cs
+        position: '19:28'
+        highlightWholeLine: true
   - title: SEND IT - then watch four checks start together
     moves:
       - action: open

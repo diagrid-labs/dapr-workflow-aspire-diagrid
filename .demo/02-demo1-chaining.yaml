@@ -17,15 +17,18 @@ scenes:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/02-demo1/03-diagram.md
-  - title: Two apps in one project, on the managed side
-    moves:
-      - action: unsetPresentationView
-      - action: openWebsite
-        url: https://catalyst.r1.diagrid.io/apps
   - title: The workflow is a chain of four activities
     moves:
       - action: open
         path: MeridianJump/Engineering/Workflows/JumpWorkflow.cs
+  - title: How a run is started - POST /jumps
+    moves:
+      - action: open
+        path: MeridianJump/Engineering/Program.cs
+      - action: highlight
+        path: MeridianJump/Engineering/Program.cs
+        position: '97:106'
+        highlightWholeLine: true
   - title: SEND IT - click Send Request above the POST
     moves:
       - action: open
