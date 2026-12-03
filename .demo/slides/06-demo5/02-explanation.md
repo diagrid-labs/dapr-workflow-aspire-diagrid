@@ -11,7 +11,7 @@ run in. Two applications, two identities, one run.
 
 ```mermaid
 %%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 6, 'bottom': 2}, 'nodeSpacing': 25, 'rankSpacing': 35}}}%%
-flowchart LR
+flowchart TB
     subgraph APPA[App A]
       direction LR
       W(Workflow)
