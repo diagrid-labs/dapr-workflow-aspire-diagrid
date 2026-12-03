@@ -12,10 +12,19 @@ run in. Two applications, two identities, one run.
 ```mermaid
 %%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 10, 'bottom': 6}}}}%%
 flowchart LR
-    W(Workflow) -.->|other app| A(Activity) --> B(Activity) --> C(Activity)
+    subgraph APPA[App A]
+      W(Workflow)
+      B(Activity) --> C(Activity)
+    end
+    subgraph APPB[App B]
+      A(Activity)
+    end
+    W -.->|TargetAppId| A
+    A --> B
 
     classDef default stroke:#41bd9b,stroke-width:1px
-    style A stroke:#F0C75E
+    style APPA fill:none,stroke:#F0C75E,stroke-width:1px,rx:12,ry:12
+    style APPB fill:none,stroke:#F0C75E,stroke-width:1px,rx:12,ry:12
     linkStyle default stroke:#41bd9b,stroke-width:1px
 ```
 
