@@ -3,7 +3,7 @@ theme: default
 layout: default
 ---
 
-# One allowed, one refused
+# Demo 6: One allowed, one refused
 
 ```mermaid
 %%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 10, 'bottom': 6}}}}%%

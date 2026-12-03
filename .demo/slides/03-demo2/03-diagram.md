@@ -3,7 +3,7 @@ theme: default
 layout: default
 ---
 
-# PreJumpChecksWorkflow
+# Demo 2: PreJumpChecksWorkflow
 
 ```mermaid
 %%{init: {'theme':'dark'}}%%

@@ -12,7 +12,7 @@ slowest step rather than the sum of them.
 ```mermaid
 %%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 10, 'bottom': 6}}}}%%
 flowchart LR
-    W(Workflow) --> A(Activity) --> J(Workflow)
+    W(Start) --> A(Activity) --> J(End)
     W --> B(Activity) --> J
     W --> C(Activity) --> J
 

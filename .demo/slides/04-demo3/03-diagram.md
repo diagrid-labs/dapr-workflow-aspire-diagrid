@@ -3,7 +3,7 @@ theme: default
 layout: default
 ---
 
-# AuthorizedJumpWorkflow
+# Demo 3: AuthorizedJumpWorkflow
 
 ```mermaid
 %%{init: {'theme':'dark'}}%%
