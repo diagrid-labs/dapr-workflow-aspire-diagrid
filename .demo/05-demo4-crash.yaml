@@ -12,16 +12,6 @@ scenes:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/05-demo4/02-explanation.md
-  - title: What the restart proves
-    moves:
-      - action: setPresentationView
-      - action: openSlide
-        path: .demo/slides/05-demo4/03-timeline.md
-  - title: Open the engineering console in the dashboard
-    moves:
-      - action: unsetPresentationView
-      - action: openWebsite
-        url: http://localhost:15301/consolelogs/resource/engineering
   - title: SEND IT - then watch the console for the warp core line
     moves:
       - action: open
@@ -35,6 +25,15 @@ scenes:
         terminalId: aspire-cmd
         autoExecute: true
         insertTypingMode: instant
+  - title: Open the Aspire dashboard to check te resources
+    moves:
+      - action: unsetPresentationView
+      - action: openWebsite
+        url: http://localhost:15301/
+  - title: See the run in the Diagrid console
+    moves:
+      - action: openWebsite
+        url: https://catalyst.r1.diagrid.io/workflows/names/engineering/JumpWorkflow
   - title: Start it again
     moves:
       - action: executeTerminalCommand
@@ -42,11 +41,8 @@ scenes:
         terminalId: aspire-cmd
         autoExecute: true
         insertTypingMode: instant
-  - title: The same run finished, with no new request
-    moves:
-      - action: showInfoMessage
-        message: Send the GET below the restart note. Same instanceId, no new request, COMPLETED about 10 to 15 seconds after the app came back.
-  - title: The same run, crash and resume, in the Diagrid console
+  - id: demo-mx7r9f87-i1eh
+    title: See the run resume in the Diagrid console
     moves:
       - action: openWebsite
         url: https://catalyst.r1.diagrid.io/workflows/names/engineering/JumpWorkflow

@@ -5,10 +5,9 @@ layout: default
 
 # Who is allowed to call whom
 
-Demo 5 showed one app scheduling an activity in another. This shows somebody deciding
-whether that is allowed. Same two apps, same cross-app call: one activity permitted,
-one refused, by policy rather than by code.
+A workflow access policy is an allow-list over who may schedule which workflows and
+activities. A call that matches no rule is refused. The caller is an application, not
+a workflow, so the lever is which activities an application may reach.
 
-**Use it when** a workflow crosses a team boundary. The caller is an app, not a
-workflow, so the lever is which activities that app may reach, not which of its
-workflows is asking.
+**Use it when** a workflow crosses a team boundary and the question of who may start
+or extend it stops being obvious.

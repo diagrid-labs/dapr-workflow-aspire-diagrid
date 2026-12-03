@@ -5,9 +5,9 @@ layout: default
 
 # Multi-app workflows
 
-A workflow running in `engineering` schedules its first activity inside a different
-app, `navigation`, and then carries on with `engineering`'s own activities. Two apps,
-two identities, one run.
+A workflow can schedule an activity inside a different application, then carry on
+with its own. Activities are addressed by name, so the call names the app it should
+run in. Two applications, two identities, one run.
 
 **Use it when** a step belongs to another team, another codebase or another
 deployment: the work goes where it lives, and the run stays in one place.

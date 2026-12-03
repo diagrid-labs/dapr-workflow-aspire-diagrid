@@ -5,8 +5,8 @@ layout: default
 
 # Chaining
 
-`JumpWorkflow` runs four activities, one after the other. A workflow is ordinary
-code that calls activities in sequence, and the result of each step is recorded.
+A workflow calls its activities one after the other. Each call returns a result, and
+the result feeds the next call. The engine records every one, so the sequence is
+replayable rather than remembered.
 
 **Use it when** the steps have an order and each one needs the one before it.
-That recording is what makes the order survive a restart, which is demo 4.

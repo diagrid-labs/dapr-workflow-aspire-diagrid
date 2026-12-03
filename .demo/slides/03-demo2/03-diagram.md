@@ -20,5 +20,3 @@ flowchart LR
     classDef default stroke:#41bd9b,stroke-width:1px
     linkStyle default stroke:#41bd9b,stroke-width:1px
 ```
-
-All four are scheduled before any of them is awaited.
