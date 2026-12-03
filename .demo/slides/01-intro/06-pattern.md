@@ -29,6 +29,3 @@ flowchart LR
     style NONDET fill:none,stroke:#F0C75E,stroke-width:1px,rx:12,ry:12
     linkStyle default stroke:#41bd9b,stroke-width:1px
 ```
-
-The workflow has to reach the same decisions from the same history. Clocks, network
-calls and queries go in the activity code.
