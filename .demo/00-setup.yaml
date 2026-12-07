@@ -50,8 +50,8 @@ scenes:
         insertTypingMode: instant
   - title: Open the dashboard
     moves:
-      - action: openWebsite
-        url: http://localhost:15301
+      - action: showInfoMessage
+        message: Open the Aspire dashboard by clicking the dashboard link in the aspire-run terminal.
   - title: Log in to the Diagrid console
     moves:
       - action: openWebsite
