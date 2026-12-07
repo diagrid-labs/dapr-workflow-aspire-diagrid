@@ -22,6 +22,11 @@ scenes:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/01-intro/05-manage.md
+  - title: Dapr, Diagrid and Aspire
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/01-intro/07-stack.md
   - title: How it works
     moves:
       - action: setPresentationView
@@ -31,9 +36,9 @@ scenes:
     moves:
       - action: setPresentationView
       - action: openSlide
-        path: .demo/slides/01-intro/07-use-cases.md
+        path: .demo/slides/01-intro/08-use-cases.md
   - title: The demos - meet the Meridian
     moves:
       - action: setPresentationView
       - action: openSlide
-        path: .demo/slides/01-intro/08-overview.md
+        path: .demo/slides/01-intro/09-overview.md
