@@ -71,3 +71,6 @@ node_modules/
 demotime.export.html
 demotime.export.pdf
 playwright-instructions.md
+
+# scripts/measure-slides.js renders here so relative asset paths resolve
+.measure-slides-*.html
