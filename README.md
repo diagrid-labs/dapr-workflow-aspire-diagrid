@@ -33,15 +33,6 @@ flowchart LR
 - A [Diagrid account](https://www.diagrid.io/pricing), with an organization you can create projects in. The free tier is enough. (Demos 1 to 5 need neither the account nor the Diagrid CLI below — see [Run on open source Dapr instead](#run-on-open-source-dapr-instead). Demo 6 needs both.)
 - [.NET SDK 10](https://dotnet.microsoft.com/download). `global.json` pins 10.0.400 or a later patch.
 - [Docker](https://docs.docker.com/get-docker/) or another container runtime.
-- The Dapr CLI 1.19.1, with the 1.19.2 runtime. If you have an older Dapr installed, start clean:
-
-  ```bash
-  dapr uninstall --all
-  dapr init --runtime-version 1.19.2
-  dapr --version
-  ```
-
-  `dapr --version` should show CLI version 1.19.1 and runtime version 1.19.2.
 - The [Aspire CLI](https://aspire.dev), pinned to 17.0.0 (Aspire 13 CLIs can't run this AppHost). Install it with:
 
   ```bash
@@ -106,9 +97,19 @@ Each start request returns `202` with an `instanceId`. To check on a run, call `
 
 ## Run on open source Dapr instead
 
-The repo runs two ways. `USE_DIAGRID` decides which, and it defaults to true, so everything above is what you get without setting anything, and that is still how the demos are presented.
+If you decide to run on open source Dapr instead of Diagrid, you require this additional prerequisite:
 
-Demos 1 to 5 run either way. **Demo 6 is the exception**: `WorkflowAccessPolicy` is a Diagrid resource with no open source Dapr equivalent, so it needs an account. Dapr's nearest upstream feature, `Configuration.accessControl`, governs service invocation between apps rather than who may schedule a workflow or an activity.
+- The Dapr CLI 1.19.1, with the 1.19.2 runtime. If you have an older Dapr installed, start clean:
+
+  ```bash
+  dapr uninstall --all
+  dapr init --runtime-version 1.19.2
+  dapr --version
+  ```
+
+  `dapr --version` should show CLI version 1.19.1 and runtime version 1.19.2.
+
+The repo runs two ways. `USE_DIAGRID` decides which, and it defaults to true, so everything above is what you get without setting anything, and that is still how the demos are presented.
 
 Set it to false and the same solution runs against open source Dapr. The AppHost starts a local sidecar for each app instead of connecting them to a Diagrid project, so no Diagrid account, login or CLI is involved:
 
@@ -125,7 +126,7 @@ $env:USE_DIAGRID = "false"
 aspire run
 ```
 
-You still need the Dapr CLI and Docker from the prerequisites, with `dapr init` already run. The sidecars load one component, [`MeridianJump/AppHost/Resources/statestore.yaml`](MeridianJump/AppHost/Resources/statestore.yaml): Redis with `actorStateStore: "true"`. Dapr Workflow is built on actors and will not place them without a state store carrying that flag, and Redis rather than an in-memory store is what lets demo 4's run survive the restart.
+The sidecars load one component, [`MeridianJump/AppHost/Resources/statestore.yaml`](MeridianJump/AppHost/Resources/statestore.yaml): Redis with `actorStateStore: "true"`. Dapr Workflow is built on actors and will not place them without a state store carrying that flag, and Redis rather than an in-memory store is what lets demo 4's run survive the restart.
 
 Demos 1 to 5 work this way, demo 5 included. Demo 6 does not, and it is the only one that does not. Whether its activity in the `navigation` app would resolve on open source Dapr was an open question until it was run; it does, and the `course` field comes back as `Ensign Varga's course Vesper Reach-4821.3 laid in from Navigation`.
 
@@ -155,8 +156,6 @@ The demos are also scripted as [DemoTime](https://demotime.show) acts in [`.demo
 **Three terminals, by name.** `00-setup` starts all of them: `aspire-run` holds the application, `aspire-logs` follows the engineering log and is the panel the acts reveal, and `aspire-cmd` is where demo 4's stop and start run. `aspire run` prints only a status table, not the application's log lines, which is why the follow terminal exists.
 
 **Every demo ends in the Diagrid console.** The last scene of each demo act opens that demo's workflow in the console, so the run you just drove is also visible on the managed side. Demo 1 opens on the apps page and demo 5 closes on the list of workflow names. These are live pages, which is why `00-setup` opens the console at the end for you to log in first. One thing they will not show: activity inputs and outputs are withheld at the organization's data-sharing level, so demo 5's proof, the officer's name, stays in the `navigation` log and the `course` field.
-
-**The whole deck has been rehearsed.** Marc drove all ten acts by hand, slides included, on 3 December. Beyond that: every request in `http/` was sent against the live app, every `aspire` command in an act was run, and [`scripts/validate-acts.py`](scripts/validate-acts.py) checked that each act parses, uses real DemoTime actions, avoids anything macOS-only, and that every file an act points at exists. What none of that proves is that the acts behave in the editor. [`docs/rehearsal.md`](docs/rehearsal.md) is the pass that would prove it.
 
 ## Good to know
 

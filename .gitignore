@@ -65,3 +65,9 @@ Thumbs.db
 
 # The smoke command tees its run to e2e.log; anyone reproducing it leaves one here.
 *.log
+
+# Demo Time slide export (playwright-chromium + generated files)
+node_modules/
+demotime.export.html
+demotime.export.pdf
+playwright-instructions.md

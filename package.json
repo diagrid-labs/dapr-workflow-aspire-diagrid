@@ -1,0 +1,8 @@
+{
+  "name": "dapr-workflow-aspire-diagrid-slides",
+  "private": true,
+  "description": "Dev-only tooling for exporting the Demo Time slides to PDF.",
+  "devDependencies": {
+    "playwright-chromium": "^1.57.0"
+  }
+}
