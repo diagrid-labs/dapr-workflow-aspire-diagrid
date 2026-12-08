@@ -74,3 +74,6 @@ playwright-instructions.md
 
 # scripts/measure-slides.js renders here so relative asset paths resolve
 .measure-slides-*.html
+
+# Diagrams engine
+diagrams

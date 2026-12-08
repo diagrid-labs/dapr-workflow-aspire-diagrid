@@ -37,8 +37,18 @@ scenes:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/01-intro/08-use-cases.md
+  - title: Case study - cost and security at scale
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/01-intro/09-case-study.md
+  - title: 400+ workflows a month, as one tree
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/01-intro/10-case-diagram.md
   - title: The demos - meet the Meridian
     moves:
       - action: setPresentationView
       - action: openSlide
-        path: .demo/slides/01-intro/09-overview.md
+        path: .demo/slides/01-intro/11-overview.md
