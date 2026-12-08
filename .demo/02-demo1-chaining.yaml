@@ -21,13 +21,17 @@ scenes:
     moves:
       - action: open
         path: MeridianJump/Engineering/Workflows/JumpWorkflow.cs
+  - title: The first activity in the chain - PlotCourse
+    moves:
+      - action: open
+        path: MeridianJump/Engineering/Activities/PlotCourseActivity.cs
   - title: How a run is started - POST /jumps
     moves:
       - action: open
         path: MeridianJump/Engineering/Program.cs
       - action: highlight
         path: MeridianJump/Engineering/Program.cs
-        position: '97:106'
+        position: '90:99'
         highlightWholeLine: true
   - title: SEND IT - click Send Request above the POST
     moves:

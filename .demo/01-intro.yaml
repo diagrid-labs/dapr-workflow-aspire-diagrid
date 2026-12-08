@@ -47,8 +47,18 @@ scenes:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/01-intro/10-case-diagram.md
+  - title: Case study - from 3,000 pods to 100
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/01-intro/11-case-study-energy.md
+  - title: One query, one durable job
+    moves:
+      - action: setPresentationView
+      - action: openSlide
+        path: .demo/slides/01-intro/12-case-energy-diagram.md
   - title: The demos - meet the Meridian
     moves:
       - action: setPresentationView
       - action: openSlide
-        path: .demo/slides/01-intro/11-overview.md
+        path: .demo/slides/01-intro/13-overview.md

@@ -12,11 +12,11 @@ layout: default
 - It's the choreography vs orchestration problem
 
 ```mermaid
-%%{init: {'theme':'dark'}}%%
+%%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 10, 'bottom': 6}}}}%%
 flowchart LR
-    subgraph WHERE["where is the process?"]
+    subgraph WHERE[where is the process?]
       direction LR
-      A("A<br>status column") -- queue --> B("B<br>retry counter") -- queue --> C("C<br>compensation")
+      A(A: status column) -->|queue| B(B: retry counter) -->|queue| C(C: compensation)
     end
 
     classDef default stroke:#41bd9b,stroke-width:1px
