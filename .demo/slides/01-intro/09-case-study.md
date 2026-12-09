@@ -11,7 +11,7 @@ layout: default
 
 **Challenge:** attributing Azure cost to different cost centres across shared services
 
-Its **Mammon** application runs 400+ workflows every month to allocate cloud cost
+Its [**Mammon**](https://github.com/Uniphar/mammon) application runs 400+ workflows every month to allocate cloud cost
 accurately, recover from failures and produce auditable reporting.
 
 <div style="display:flex;gap:18px;align-items:center;margin-top:14px;">

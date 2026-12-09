@@ -62,3 +62,10 @@ scenes:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/01-intro/13-overview.md
+  - id: scene-mxg1g3yz-sfck
+    title: Open the Aspire dashboard
+    moves:
+      - action: showInfoMessage
+        message: Open the Aspire dashboard
+      - action: openTerminal
+        terminalId: aspire-run
