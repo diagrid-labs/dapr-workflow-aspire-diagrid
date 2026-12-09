@@ -5,9 +5,7 @@ layout: default
 
 # Multi-app workflows
 
-A workflow can schedule an activity inside a different application, then carry on
-with its own. Activities are addressed by name, so the call names the app it should
-run in. Two applications, two identities, one run.
+A workflow can schedule an activity or workflow inside a different application.
 
 ```mermaid
 %%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 6, 'bottom': 2}, 'nodeSpacing': 25, 'rankSpacing': 35}}}%%

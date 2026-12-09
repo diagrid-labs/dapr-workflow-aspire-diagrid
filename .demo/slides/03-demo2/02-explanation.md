@@ -5,9 +5,7 @@ layout: default
 
 # Fan-out and fan-in
 
-A workflow can schedule several activities before it awaits any of them, then wait
-for all of them at once. They run in parallel, so the run takes as long as the
-slowest step rather than the sum of them.
+A workflow can schedule several activities before it awaits any of them, then wait for all of them at once.
 
 ```mermaid
 %%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 10, 'bottom': 6}}}}%%

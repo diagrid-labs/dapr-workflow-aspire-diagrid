@@ -22,6 +22,11 @@ scenes:
       - action: unsetPresentationView
       - action: open
         path: MeridianJump/Engineering/Workflows/MultiAppJumpWorkflow.cs
+  - id: demo-mxg59z43-61lf
+    title: Activity in navigation app
+    moves:
+      - action: open
+        path: MeridianJump/Navigation/Activities/PlotCourseActivity.cs
   - title: How a run is started - POST /jumps/multi-app
     moves:
       - action: open
@@ -44,7 +49,3 @@ scenes:
     moves:
       - action: showInfoMessage
         message: Send the GET. The course field names Ensign Varga, who works in navigation, so that activity did not run in engineering.
-  - title: Every workflow of the five demos, in one list
-    moves:
-      - action: openWebsite
-        url: https://catalyst.r1.diagrid.io/workflows/names?window=all

@@ -5,9 +5,7 @@ layout: default
 
 # Who is allowed to call whom
 
-A workflow access policy is an allow-list over who may schedule which workflows and
-activities. A call that matches no rule is refused. The caller is an application, not
-a workflow, so the lever is which activities an application may reach.
+A workflow access policy is an allow-list over which applications may schedule workflows and activities.
 
 ```mermaid
 %%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 10, 'bottom': 6}}}}%%
