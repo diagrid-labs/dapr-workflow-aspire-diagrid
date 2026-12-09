@@ -12,6 +12,11 @@ scenes:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/05-demo4/02-explanation.md
+  - id: demo-mxg8d63l-l3fd
+    title: Crash and recover demo
+    moves:
+      - action: openSlide
+        path: .demo/slides/05-demo4/03-diagram.md
   - title: SEND IT - then watch the console for the warp core line
     moves:
       - action: open

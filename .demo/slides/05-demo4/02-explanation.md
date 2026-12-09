@@ -10,10 +10,10 @@ Every completed step is recorded outside the application. Kill the process mid-r
 ```mermaid
 %%{init: {'theme':'dark', 'flowchart': {'subGraphTitleMargin': {'top': 10, 'bottom': 6}}}}%%
 flowchart LR
-    A(Activity) --> B(Activity) --> X(( )) -.-> B2(Activity) --> C(Activity)
+    A(Activity) --> B(Activity) --> C(Activity)
 
     classDef default stroke:#41bd9b,stroke-width:1px
-    style A stroke-dasharray:5 5
-    style X stroke:#dc3545,stroke-width:2px
+    style B stroke:#dc3545,stroke-width:2px
+    style C stroke-dasharray:5 5
     linkStyle default stroke:#41bd9b,stroke-width:1px
 ```
