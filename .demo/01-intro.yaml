@@ -1,6 +1,7 @@
 title: 01 - Intro
 description: The opening. Mark presents from here, so the slides carry the argument rather than summarising it. Run 00-setup first, so the application is already up behind the deck.
 version: 3
+timer: 55
 scenes:
   - title: Title
     moves:
@@ -12,6 +13,8 @@ scenes:
       - action: setPresentationView
       - action: openSlide
         path: .demo/slides/01-intro/03-problem.md
+      - action: executeVSCodeCommand
+        command: demo-time.startCountdown
   - title: Queues deliver, they do not remember
     moves:
       - action: setPresentationView
