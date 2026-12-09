@@ -18,4 +18,4 @@ layout: default
 - **Reactor series** - Durable Execution for MAF on AKS (Dec 16) + Durable Execution for any agent on Microsoft Foundry (Jan 6)
 [[reactor]](https://developer.microsoft.com/en-us/reactor/series/s-1735/)
 
-<img src=".demo/images/diagrid-console-qr.png" style="height:220px;width:auto;" />
+<img src=".demo/images/diagrid-console-qr.png" style="height:180px;width:auto;" />
