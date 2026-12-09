@@ -48,10 +48,6 @@ scenes:
     moves:
       - action: openWebsite
         url: https://catalyst.r1.diagrid.io/workflows/names/engineering/AuthorizedJumpWorkflow
-  - title: SEND THE GET - it shows RUNNING
-    moves:
-      - action: showInfoMessage
-        message: Send the GET. The run is RUNNING, parked on the external event, holding no thread and no connection.
   - title: SEND THE AUTHORIZE - the captain says yes
     moves:
       - action: showInfoMessage

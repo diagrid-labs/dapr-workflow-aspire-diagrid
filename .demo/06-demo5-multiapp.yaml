@@ -45,7 +45,3 @@ scenes:
     moves:
       - action: openWebsite
         url: https://catalyst.r1.diagrid.io/workflows/names/engineering/MultiAppJumpWorkflow
-  - title: SEND THE GET - Ensign Varga plotted it, from Navigation
-    moves:
-      - action: showInfoMessage
-        message: Send the GET. The course field names Ensign Varga, who works in navigation, so that activity did not run in engineering.
