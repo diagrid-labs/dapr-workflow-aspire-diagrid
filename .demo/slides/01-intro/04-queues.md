@@ -3,7 +3,7 @@ theme: default
 layout: default
 ---
 
-# Queues deliver. They do not remember.
+# Queues deliver. They do not remember the context.
 
 - A queue tells you a message arrived, not where the process was.
 

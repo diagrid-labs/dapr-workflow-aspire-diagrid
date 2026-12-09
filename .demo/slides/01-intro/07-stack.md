@@ -11,5 +11,5 @@ layout: default
 - **Diagrid** is a durable execution platform built on Dapr and gives every application an identity
   [diagrid.io](https://diagrid.io)
 
-- **Aspire** code-first tool for composing and debugging applications
+- **Aspire** code-first tool for locally composing and debugging applications
   [aspire.dev](https://aspire.dev)
