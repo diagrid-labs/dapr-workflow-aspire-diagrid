@@ -52,7 +52,3 @@ scenes:
     moves:
       - action: showInfoMessage
         message: Send the POST to /authorize. Captain Varn approves and the workflow picks up where it parked.
-  - title: SEND THE GET AGAIN - Approved, by name
-    moves:
-      - action: showInfoMessage
-        message: Send the GET again. COMPLETED, status Approved, with the captain's name in the output.
