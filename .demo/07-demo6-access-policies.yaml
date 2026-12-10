@@ -45,6 +45,8 @@ scenes:
         message: 'Typed, not run. `apply` is an upsert, so pressing Enter is safe whether or not the policy is already there, unlike `create`, which errors on one that exists. Applying it before the stream is still the calmer option: skip this scene if you did.'
   - title: SEND THE REFUSED ONE - same app, same target, different activity
     moves:
+      - action: open
+        path: http/demo6-access-policies.http
       - action: showInfoMessage
         message: Send the second POST and its GET. FAILED within about three seconds, with "access denied by workflow access policy". A RUNNING with no error means navigation is down, not that the policy worked.
   - title: The refused run in the Diagrid console
